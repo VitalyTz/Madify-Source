@@ -2,6 +2,7 @@
 use crate::google::{http_max, sha256};
 use crate::lang::{tr, trf};
 use serde_json::Value;
+#[cfg(windows)]
 use std::os::windows::process::CommandExt;
 use std::path::{Path, PathBuf};
 
@@ -227,7 +228,11 @@ fn unpack(dir: &Path, id: &str, key: &[u8], zip: &[u8]) -> Result<Info, String> 
         std::fs::write(&file, zip).map_err(e)?;
         // tar bawaan Windows membaca ZIP dan menolak nama berkas yang keluar dari folder tujuan.
         let tar = PathBuf::from(std::env::var_os("SystemRoot").unwrap_or_else(|| "C:\\Windows".into())).join("System32\\tar.exe");
-        let run = std::process::Command::new(tar).arg("-xf").arg(&file).arg("-C").arg(&new).creation_flags(0x0800_0000).output().map_err(e)?;
+        let mut run = std::process::Command::new(tar);
+        run.arg("-xf").arg(&file).arg("-C").arg(&new);
+        #[cfg(windows)]
+        run.creation_flags(0x0800_0000);
+        let run = run.output().map_err(e)?;
         std::fs::remove_file(&file).map_err(e)?;
         if !run.status.success() {
             return Err(tr("Paket ekstensinya rusak.").to_string());

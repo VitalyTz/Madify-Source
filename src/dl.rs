@@ -181,8 +181,7 @@ impl App {
                 let _ = unsafe { op.Cancel() };
             }
             (3, _) => {
-                use std::os::windows::process::CommandExt;
-                let _ = std::process::Command::new("explorer.exe").raw_arg(format!("/select,\"{}\"", d.path.display())).spawn();
+                crate::shell::reveal(&d.path);
             }
             // Berkas yang ditahan pemeriksaan keamanan diputuskan di panel bawaan mesin.
             (5, _) => {
@@ -268,6 +267,8 @@ impl App {
             let resumable = d.op.as_ref().is_some_and(engine::dl_can_resume);
             // tombol, dari kanan ke kiri
             let mut acts: Vec<(&str, &str, u8, bool)> = match state {
+                // WebKitGTK tidak bisa menjeda unduhan.
+                State::Run if !cfg!(windows) => vec![("\u{E711}", "Batal", 2, false)],
                 State::Run => vec![("\u{E711}", "Batal", 2, false), ("\u{E769}", "Jeda", 1, false)],
                 State::Paused => vec![("\u{E711}", "Batal", 2, false), ("\u{E768}", "Lanjut", 1, true)],
                 State::Done => vec![("\u{E8BB}", "", 4, false), ("\u{E8B7}", "Folder", 3, false), ("\u{E8A7}", "Buka", 0, true)],

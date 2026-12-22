@@ -18,10 +18,49 @@ const CLIENT: &str = "Software\\Clients\\StartMenuInternet\\Madify";
 #[cfg(not(windows))]
 const DESKTOP: &str = "madify.desktop";
 
+/// Dibaca langsung dari berkasnya karena dipanggil setiap kali jendela mendapat fokus.
 #[cfg(not(windows))]
 pub fn is_default() -> bool {
-    let out = std::process::Command::new("xdg-settings").args(["get", "default-web-browser"]).output();
-    out.is_ok_and(|o| String::from_utf8_lossy(&o.stdout).trim() == DESKTOP)
+    std::fs::read_to_string(crate::store::xdg("XDG_CONFIG_HOME", ".config").join("mimeapps.list")).is_ok_and(|t| handles_https(&t))
+}
+
+#[cfg(not(windows))]
+fn handles_https(list: &str) -> bool {
+    let mut part = "";
+    for l in list.lines().map(str::trim) {
+        if l.starts_with('[') {
+            part = l;
+        } else if let ("[Default Applications]", Some(("x-scheme-handler/https", v))) = (part, l.split_once('=')) {
+            return v.split(';').next() == Some(DESKTOP);
+        }
+    }
+    false
+}
+
+/// Buka berkas, folder, atau alamat dengan aplikasi bawaan sistem.
+#[cfg(not(windows))]
+pub fn open(what: &str) {
+    let what = what.to_string();
+    // Ditunggu di thread sendiri supaya tidak meninggalkan proses zombi.
+    std::thread::spawn(move || std::process::Command::new("xdg-open").arg(what).status());
+}
+
+pub fn open_folder(dir: &Path) {
+    #[cfg(windows)]
+    let _ = std::process::Command::new("explorer.exe").arg(dir).spawn();
+    #[cfg(not(windows))]
+    open(&dir.to_string_lossy());
+}
+
+/// Tunjukkan berkas di pengelola berkas.
+pub fn reveal(file: &Path) {
+    #[cfg(windows)]
+    {
+        use std::os::windows::process::CommandExt;
+        let _ = std::process::Command::new("explorer.exe").raw_arg(format!("/select,\"{}\"", file.display())).spawn();
+    }
+    #[cfg(not(windows))]
+    open_folder(file.parent().unwrap_or(file));
 }
 
 /// Isi berkas .desktop. Di dalam tanda kutip Exec, empat huruf ini harus didahului garis miring terbalik,
@@ -45,10 +84,16 @@ fn desktop(exe: &Path) -> String {
 /// Di Linux pilihannya langsung berlaku, tanpa halaman pengaturan.
 #[cfg(not(windows))]
 pub fn ask_default() -> std::io::Result<()> {
-    let apps = crate::store::xdg("XDG_DATA_HOME", ".local/share").join("applications");
-    std::fs::create_dir_all(&apps)?;
-    std::fs::write(apps.join(DESKTOP), desktop(&std::env::current_exe()?))?;
-    let out = std::process::Command::new("xdg-settings").args(["set", "default-web-browser", DESKTOP]).output()?;
+    let exe = std::env::current_exe()?;
+    // Paket .deb sudah membawa berkas .desktop-nya sendiri.
+    if !exe.starts_with("/usr") {
+        let apps = crate::store::xdg("XDG_DATA_HOME", ".local/share").join("applications");
+        std::fs::create_dir_all(&apps)?;
+        std::fs::write(apps.join(DESKTOP), desktop(&exe))?;
+    }
+    let out = std::process::Command::new("xdg-mime")
+        .args(["default", DESKTOP, "text/html", "x-scheme-handler/http", "x-scheme-handler/https"])
+        .output()?;
     if out.status.success() { Ok(()) } else { Err(std::io::Error::other(String::from_utf8_lossy(&out.stderr).trim().to_string())) }
 }
 
@@ -176,6 +221,15 @@ mod tests {
     fn berkas_desktop() {
         let d = super::desktop(std::path::Path::new("/opt/a b/$x%/madify"));
         assert!(d.contains("Exec=\"/opt/a b/\\\\$x%%/madify\" %u\n"), "{d}");
+    }
+
+    #[cfg(not(windows))]
+    #[test]
+    fn browser_bawaan() {
+        let ok = "[Added Associations]\nx-scheme-handler/https=lain.desktop\n[Default Applications]\nx-scheme-handler/https=madify.desktop;\n";
+        assert!(super::handles_https(ok));
+        assert!(!super::handles_https(&ok.replace("Default", "Removed")));
+        assert!(!super::handles_https(&ok.replace("madify", "firefox")));
     }
 
     #[test]

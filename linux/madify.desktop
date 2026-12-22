@@ -1,0 +1,16 @@
+[Desktop Entry]
+Type=Application
+Name=Madify
+GenericName=Web Browser
+Comment=Lightweight web browser written in Rust
+Exec=madify %u
+Icon=madify
+Terminal=false
+StartupWMClass=madify
+Categories=Network;WebBrowser;
+MimeType=text/html;application/xhtml+xml;x-scheme-handler/http;x-scheme-handler/https;
+Actions=private;
+
+[Desktop Action private]
+Name=New private window
+Exec=madify --private

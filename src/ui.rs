@@ -42,6 +42,9 @@ const SECTIONS: [(&str, &str, &str); 9] = [
     ("Tentang", "Versi dan mesin", "\u{E946}"),
 ];
 
+/// Tidak tampil di Linux: WebKitGTK selalu memakai DNS sistem.
+const DNS_SECTION: usize = 7;
+
 // Kunci pengaturan yang dibawa Hit::Set.
 const WALL: u8 = 0;
 const ACCENT: u8 = 1;
@@ -1063,7 +1066,8 @@ impl App {
             }
             3 => {
                 let n = engine::BLOCK_COUNT.get();
-                self.toggle_row(&c, row(y), "\u{EA18}", "Blokir iklan dan pelacak", &trf("{} permintaan diblokir sejak Madify dibuka", &[&n]), 0);
+                let sub = if cfg!(windows) { trf("{} permintaan diblokir sejak Madify dibuka", &[&n]) } else { tr("Permintaan ke situs iklan yang dikenal diblokir").into() };
+                self.toggle_row(&c, row(y), "\u{EA18}", "Blokir iklan dan pelacak", &sub, 0);
                 y += rh + gap;
                 self.button_row(&c, row(y), "\u{E81C}", "Riwayat", &trf("{} halaman tersimpan di komputer ini", &[&self.history.len()]), "Hapus riwayat", 0, false);
                 y += rh + gap;
@@ -1081,7 +1085,7 @@ impl App {
                     if self.is_default {
                         self.row_card(&c, row(y), "\u{E73E}", "Browser default", "Tautan dari aplikasi lain dibuka di Madify", right, 0.0);
                     } else {
-                        self.button_row(&c, row(y), "\u{E774}", "Browser default", "Buka pengaturan Windows, lalu pilih Madify", "Jadikan default", 8, false);
+                        self.button_row(&c, row(y), "\u{E774}", "Browser default", if cfg!(windows) { "Buka pengaturan Windows, lalu pilih Madify" } else { "Buka tautan dari aplikasi lain di Madify" }, "Jadikan default", 8, false);
                     }
                     y += rh + gap;
                 }
@@ -1101,7 +1105,8 @@ impl App {
                 ];
                 let cols = if w >= s(620) { 2 } else { 1 };
                 let cw = (w - (cols - 1) * gap) / cols;
-                for (i, (name, keys)) in KEYS.iter().enumerate() {
+                let keys: Vec<_> = KEYS.iter().filter(|k| cfg!(windows) || k.1 != "Alt+P").collect();
+                for (i, (name, keys)) in keys.iter().enumerate() {
                     let r = rect(x + (i as i32 % cols) * (cw + gap), y + (i as i32 / cols) * s(58), cw, s(50));
                     self.card(&c, &r, 0.0);
                     let mut kx = r.right - s(12);
@@ -1115,7 +1120,7 @@ impl App {
                     }
                     c.text(tr(name), &RECT { left: r.left + s(18), top: r.top, right: kx, bottom: r.bottom }, &self.fonts.bold, k.text, LEFT);
                 }
-                y += (KEYS.len() as i32 + cols - 1) / cols * s(58);
+                y += (keys.len() as i32 + cols - 1) / cols * s(58);
             }
             6 => {
                 self.account_card(&c, rect(x, y, w, s(104)));
@@ -1123,7 +1128,7 @@ impl App {
                 self.row_card(&c, row(y), "\u{EA18}", "Privasi akun", "Hanya nama, email, dan foto yang disimpan, di komputer ini saja", right, 0.0);
                 y += rh + gap;
             }
-            7 => y = self.paint_dns(&c, x, y, w),
+            DNS_SECTION => y = self.paint_dns(&c, x, y, w),
             _ => {
                 let card = rect(x, y, w, s(250));
                 self.card(&c, &card, 0.0);
@@ -1131,10 +1136,14 @@ impl App {
                 c.logo(cx - s(46), y + s(24), s(92));
                 c.text("Madify", &rect(x, y + s(126), w, s(40)), &self.fonts.head, k.text, CENTER);
                 c.text(&trf("Versi {}", &[&env!("CARGO_PKG_VERSION")]), &rect(x, y + s(166), w, s(24)), &self.fonts.bold, ac, CENTER);
-                let e = trf("Aplikasi ditulis dengan Rust  ·  Mesin web: WebView2 {}", &[&engine::version()]);
+                let e = if cfg!(windows) {
+                    trf("Aplikasi ditulis dengan Rust  ·  Mesin web: WebView2 {}", &[&engine::version()])
+                } else {
+                    trf("Aplikasi ditulis dengan Rust  ·  Mesin web: WebKitGTK {}", &[&engine::version()])
+                };
                 c.text(&e, &rect(x + s(16), y + s(196), w - s(32), s(24)), &self.fonts.ui, k.dim, CENTER);
                 y = card.bottom + gap;
-                if crate::store::package().is_none() {
+                if cfg!(windows) && crate::store::package().is_none() {
                     self.toggle_row(&c, row(y), "\u{E895}", "Beri tahu versi baru", "Madify menanyakan rilis terbaru ke GitHub", 4);
                     y += rh + gap;
                 }
@@ -1153,10 +1162,11 @@ impl App {
             c.text("Madify", &rect(nav.left + s(60), nav.top + s(14), nw - s(70), s(38)), &self.fonts.title, k.text, LEFT);
         }
         // Di jendela pendek jaraknya dirapatkan supaya semua menu tetap terlihat.
-        let step = ((nav.bottom - nav.top - s(76)) / SECTIONS.len() as i32).clamp(s(20), s(46));
-        for (i, (name, _, g)) in SECTIONS.iter().enumerate() {
+        let menu: Vec<_> = SECTIONS.iter().enumerate().filter(|(i, _)| cfg!(windows) || *i != DNS_SECTION).collect();
+        let step = ((nav.bottom - nav.top - s(76)) / menu.len() as i32).clamp(s(20), s(46));
+        for (at, (i, (name, _, g))) in menu.into_iter().enumerate() {
             let hit = Hit::Nav(i);
-            let r = rect(nav.left + s(9), nav.top + s(66) + i as i32 * step, nw - s(18), step - s(4).min(step / 8));
+            let r = rect(nav.left + s(9), nav.top + s(66) + at as i32 * step, nw - s(18), step - s(4).min(step / 8));
             if r.bottom > nav.bottom {
                 break;
             }
@@ -1333,7 +1343,7 @@ impl App {
 
     /// Tangani ketikan "dns:https://…". Benar bila itu memang perintah DNS.
     pub(super) fn typed_dns(&mut self, t: &str) -> bool {
-        let Some(v) = t.trim().strip_prefix("dns:") else { return false };
+        let Some(v) = t.trim().strip_prefix("dns:").filter(|_| cfg!(windows)) else { return false };
         match store::doh_url(v) {
             Some(u) => {
                 self.set.dns_own = u;
@@ -1344,7 +1354,7 @@ impl App {
         }
         self.typed = false;
         self.shown_url.1 = "\0".into();
-        self.section = 7;
+        self.section = DNS_SECTION;
         self.open_page(Page::Settings);
         true
     }
@@ -1411,14 +1421,16 @@ impl App {
         c.text(tr(sub), &rect(x + s(16), y + s(192), w - s(32), s(24)), &self.fonts.ui, k.dim, CENTER);
         let bw = c.text_width(tr("Coba lagi"), &self.fonts.semi) + s(70);
         let dw = c.text_width(tr("Pilih DNS"), &self.fonts.semi) + s(70);
-        let l = a.right / 2 - (bw + dw + s(10)) / 2;
+        let l = a.right / 2 - (if cfg!(windows) { bw + dw + s(10) } else { bw }) / 2;
         self.pill(c, rect(l, y + s(242), bw, s(42)), "\u{E72C}", "Coba lagi", Hit::Reload, true);
-        self.pill(c, rect(l + bw + s(10), y + s(242), dw, s(42)), "\u{E774}", "Pilih DNS", Hit::PickDns, false);
+        if cfg!(windows) {
+            self.pill(c, rect(l + bw + s(10), y + s(242), dw, s(42)), "\u{E774}", "Pilih DNS", Hit::PickDns, false);
+        }
     }
 
     pub(super) fn mode_row(&mut self, c: &Canvas, r: RECT) {
         let sel = self.set.mode.min(2) as usize;
-        self.pick_row(c, r, "\u{E706}", "Mode warna", "Otomatis mengikuti Windows", &["Otomatis", "Gelap", "Terang"], sel, MODE);
+        self.pick_row(c, r, "\u{E706}", "Mode warna", if cfg!(windows) { "Otomatis mengikuti Windows" } else { "Otomatis mengikuti tema sistem" }, &["Otomatis", "Gelap", "Terang"], sel, MODE);
     }
 
     pub(super) fn limit_row(&mut self, c: &Canvas, r: RECT) {
@@ -1496,15 +1508,17 @@ impl App {
                 1 => self.modals.push(Modal::ConfirmClearData),
                 2 => self.open_page(Page::Memory),
                 3 => {
-                    let _ = std::process::Command::new("explorer.exe").arg(&self.dir).spawn();
+                    crate::shell::open_folder(&self.dir);
                 }
                 4 => self.command(Cmd::Burn),
                 6 => self.intro_start(),
                 7 => self.restart_engine(),
                 8 => {
                     if let Err(e) = crate::shell::ask_default() {
-                        self.modals.push(Modal::Msg(format!("{}\n\n{e}", tr("Pengaturan Windows tidak bisa dibuka."))));
+                        let t = if cfg!(windows) { tr("Pengaturan Windows tidak bisa dibuka.") } else { tr("Browser default tidak bisa diganti.") };
+                        self.modals.push(Modal::Msg(format!("{t}\n\n{e}")));
                     }
+                    self.is_default = crate::shell::is_default();
                 }
                 9 => self.modals.push(Modal::ImportMenu),
                 _ => self.handle(Ev::Douse),
@@ -1647,7 +1661,7 @@ impl App {
                     let zoom = t.view.as_ref().filter(|_| t.page == Page::Web).map(|v| v.zoom_now());
                     let tile = |glyph, text: &str, c| Item { look: Look::Tile, ..cmd(glyph, text, "", c) };
                     let step = |glyph, text: &str, c| Item { look: Look::Zoom, ev: zoom.map(|_| Ev::Cmd(c)), ..item(glyph, text, "", None) };
-                    let v = vec![
+                    let mut v = vec![
                         Item { look: Look::Banner, ..item("", &info, "", None) },
                         tile("\u{E710}", "Tab baru", Cmd::NewTab),
                         tile("\u{ECAD}", "Tab Bara", Cmd::Burn),
@@ -1670,6 +1684,8 @@ impl App {
                         cmd("\u{E713}", "Pengaturan", "", Cmd::Settings),
                         cmd("\u{E7E8}", "Keluar", "", Cmd::Quit),
                     ];
+                    // WebKitGTK tidak menjalankan ekstensi Chrome dan tidak punya jendela kecil untuk video.
+                    v.retain(|i| cfg!(windows) || !matches!(i.ev, Some(Ev::Cmd(Cmd::Extensions | Cmd::Pip))));
                     self.open_menu(v, 324, 1, Some(Hit::Menu));
                 }
                 Modal::Meter => {
@@ -1870,6 +1886,8 @@ impl App {
     fn menu_rects(&self, v: &[Item], w: i32) -> Vec<RECT> {
         let s = |n: i32| self.s(n);
         let mut y = s(6);
+        // Di Linux menu tidak bisa keluar dari jendela, jadi dirapatkan di layar netbook.
+        let line = if cfg!(windows) || self.content.bottom >= s(700) { s(38) } else { s(33) };
         let mut out: Vec<RECT> = Vec::with_capacity(v.len());
         for (i, it) in v.iter().enumerate() {
             let same = |j: usize| v[j].look == it.look;
@@ -1878,7 +1896,7 @@ impl App {
             let at = (i - first) as i32;
             let (r, h) = match it.look {
                 Look::Row if it.text.is_empty() => (rect(s(6), y, w - s(12), s(11)), s(11)),
-                Look::Row => (rect(s(6), y, w - s(12), s(38)), s(38)),
+                Look::Row => (rect(s(6), y, w - s(12), line), line),
                 Look::Banner => (rect(s(6), y, w - s(12), s(66)), s(74)),
                 Look::Tile => {
                     let cw = (w - s(12) - (n - 1) * s(6)) / n;
@@ -2229,7 +2247,7 @@ impl App {
                     c.text(&it.text, &RECT { left: r.left + s(44), top: r.top, right: r.right - kw, bottom: r.bottom }, &self.fonts.ui, k.text, LEFT);
                     c.text(it.key, &RECT { right: r.right - s(12), ..r }, &self.fonts.small, k.dim, RIGHT);
                     if it.on {
-                        c.text("\u{E73E}", &rect(r.right - s(34), r.top, s(22), s(38)), &self.fonts.icon, self.ac(), CENTER);
+                        c.text("\u{E73E}", &rect(r.right - s(34), r.top, s(22), r.bottom - r.top), &self.fonts.icon, self.ac(), CENTER);
                     }
                 }
             }

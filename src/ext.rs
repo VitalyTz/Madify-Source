@@ -342,7 +342,7 @@ impl App {
     /// Tombol pasang di kotak alamat, saat halaman ekstensi di Chrome Web Store terbuka.
     pub(super) fn ext_offer(&self) -> Option<&'static str> {
         let t = &self.tabs[self.active];
-        if self.private || t.page != Page::Web {
+        if !cfg!(windows) || self.private || t.page != Page::Web {
             return None;
         }
         let id = crx::store_id(&t.url)?;
@@ -376,10 +376,12 @@ impl App {
         let hero = rect(x, y0, w, s(104));
         self.hero(&c, hero, tr("Ekstensi"), &trf("{} terpasang", &[&list.len()]), "\u{EA86}");
         let bw = c.text_width("Chrome Web Store", &self.fonts.semi) + s(62);
-        self.pill(&c, rect(hero.right - s(168) - bw, y0 + s(33), bw, s(38)), "\u{E719}", "Chrome Web Store", Hit::Ext(0, SHOP), false);
+        if cfg!(windows) {
+            self.pill(&c, rect(hero.right - s(168) - bw, y0 + s(33), bw, s(38)), "\u{E719}", "Chrome Web Store", Hit::Ext(0, SHOP), false);
+        }
         let y1 = y0 + s(120);
         if list.is_empty() {
-            let m = if self.private { "Ekstensi tidak berjalan di jendela privat." } else { "Belum ada ekstensi. Buka Chrome Web Store, pilih satu, lalu klik Pasang di Madify." };
+            let m = if !cfg!(windows) { "Ekstensi Chrome tidak didukung di Linux." } else if self.private { "Ekstensi tidak berjalan di jendela privat." } else { "Belum ada ekstensi. Buka Chrome Web Store, pilih satu, lalu klik Pasang di Madify." };
             self.empty(&c, rect(x, y1, w, s(160)), "\u{EA86}", tr(m));
         }
         for (at, i) in list.into_iter().enumerate() {

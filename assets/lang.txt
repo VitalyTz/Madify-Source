@@ -355,3 +355,16 @@ Lipat grup|Collapse group|Contraer grupo|折叠分组
 Buka grup|Expand group|Expandir grupo|展开分组
 Keluarkan dari grup|Remove from group|Quitar del grupo|移出分组
 Nama grup|Group name|Nombre del grupo|分组名称
+Mesin web tidak bisa dijalankan. Pastikan disk tidak penuh.|The web engine could not start. Make sure the disk is not full.|El motor web no pudo iniciarse. Comprueba que el disco no esté lleno.|网页引擎无法启动。请确认磁盘未满。
+Browser default tidak bisa diganti.|The default browser could not be changed.|No se pudo cambiar el navegador predeterminado.|无法更改默认浏览器。
+Buka tautan dari aplikasi lain di Madify|Open links from other apps in Madify|Abre en Madify los enlaces de otras apps|在 Madify 中打开其他应用的链接
+Otomatis mengikuti tema sistem|Automatic follows the system theme|Automático sigue el tema del sistema|自动跟随系统主题
+Aplikasi ditulis dengan Rust  ·  Mesin web: WebKitGTK {}|App written in Rust  ·  Web engine: WebKitGTK {}|App escrita en Rust  ·  Motor web: WebKitGTK {}|应用使用 Rust 编写  ·  网页引擎：WebKitGTK {}
+Permintaan ke situs iklan yang dikenal diblokir|Requests to known ad sites are blocked|Se bloquean las solicitudes a sitios de anuncios conocidos|已拦截发往已知广告网站的请求
+Ekstensi Chrome tidak didukung di Linux.|Chrome extensions are not supported on Linux.|Las extensiones de Chrome no funcionan en Linux.|Linux 版不支持 Chrome 扩展。
+Halaman ini berhenti bekerja|This page stopped working|Esta página dejó de funcionar|此页面已停止工作
+Periksa ejaannya atau koneksi internet|Check the spelling or your internet connection|Revisa la ortografía o la conexión a internet|请检查拼写或网络连接
+{} ingin memakai kamera atau mikrofon|{} wants to use the camera or microphone|{} quiere usar la cámara o el micrófono|{} 想使用摄像头或麦克风
+{} ingin mengetahui lokasimu|{} wants to know your location|{} quiere conocer tu ubicación|{} 想获取你的位置
+Tolak|Deny|Denegar|拒绝
+Izinkan|Allow|Permitir|允许

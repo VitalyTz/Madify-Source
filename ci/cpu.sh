@@ -15,10 +15,10 @@ const m = new WebAssembly.Module(new Uint8Array([0,97,115,109,1,0,0,0,1,6,1,96,1
 const c = new WebAssembly.Instance(m).exports.c;
 for (let i = 0; i < 100; i++) if (c(1.25) !== 2) throw new Error("salah hitung");
 J
-run() { timeout 240 env $1 qemu-x86_64 -cpu Conroe "$JSC" "$D/$2" > "$D/log" 2>&1; }
+run() { timeout ${T:-240} env $1 qemu-x86_64 -cpu Conroe "$JSC" "$D/$2" > "$D/log" 2>&1; }
 note() { echo "::notice title=cpu::$1"; }
 note "WebKit $(dpkg-query -W -f='${Version}' libjavascriptcoregtk-bin)"
-run JSC_useWasm=1 wasm.js; note "WebAssembly nyala: exit $? $(tail -c 200 "$D/log" | tr '\n' ' ')"
+T=60 run JSC_useWasm=1 wasm.js; note "WebAssembly nyala: exit $? $(tail -c 200 "$D/log" | tr '\n' ' ')"
 run JSC_useWasm=0 js.js; code=$?
 note "JavaScript, WebAssembly mati: exit $code $(tail -c 200 "$D/log" | tr '\n' ' ')"
 exit $code

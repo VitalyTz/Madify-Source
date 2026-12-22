@@ -9,8 +9,58 @@ jobs:
   cpu:
     runs-on: ubuntu-latest
     container: debian:trixie
-    timeout-minutes: 20
+    timeout-minutes: 10
     steps:
       - uses: actions/checkout@v4
       - run: apt-get update -qq && apt-get install -y -qq --no-install-recommends libjavascriptcoregtk-bin qemu-user
       - run: sh ci/cpu.sh
+  app:
+    runs-on: ubuntu-latest
+    # antiX 26 dibangun di atas Debian 13
+    container: debian:trixie
+    timeout-minutes: 40
+    permissions:
+      contents: write
+    env:
+      CARGO_HOME: /cargo
+      DEBIAN_FRONTEND: noninteractive
+    steps:
+      - run: apt-get update -qq && apt-get install -y -qq --no-install-recommends git curl ca-certificates build-essential dpkg-dev pkg-config libwebkit2gtk-4.1-dev fonts-material-design-icons-iconfont fonts-noto-core
+      - uses: actions/checkout@v4
+      - uses: actions/cache@v4
+        with:
+          path: |
+            /cargo/registry
+            target
+          key: trixie-${{ hashFiles('Cargo.lock') }}-${{ github.sha }}
+          restore-keys: trixie-${{ hashFiles('Cargo.lock') }}-
+      - run: curl -sSf https://sh.rustup.rs | sh -s -- -y --profile minimal --default-toolchain stable
+      - name: build
+        run: |
+          mkdir -p shots
+          /cargo/bin/cargo build --release 2>&1 | tee shots/build.txt
+          test -x target/release/madify
+      - name: test
+        run: |
+          apt-get install -y -qq --no-install-recommends xvfb icewm
+          xvfb-run -a /cargo/bin/cargo test --release -p madify > shots/test.txt 2>&1 || { cat shots/test.txt; echo gagal > shots/GAGAL; }
+          cat shots/test.txt
+      - name: deb
+        run: sh linux/deb.sh && cp dist/*.deb shots/ && dpkg-deb -I dist/*.deb | tee shots/deb.txt
+      - name: ui
+        run: |
+          apt-get install -y -qq --no-install-recommends ./dist/*.deb xdotool imagemagick python3 procps x11-utils
+          sh ci/ui.sh > shots/ui.txt 2>&1 || echo gagal >> shots/GAGAL
+          cat shots/ui.txt
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: madify-linux
+          path: shots
+      - name: shots
+        if: always() && github.event_name == 'push'
+        run: |
+          cd shots && git init -q -b ci-shots . && git add -A
+          git -c user.name=ci -c user.email=ci@localhost commit -qm "Hasil CI ${GITHUB_SHA}"
+          git push -qf "https://x-access-token:${{ github.token }}@github.com/${GITHUB_REPOSITORY}" ci-shots
+      - run: test ! -e shots/GAGAL

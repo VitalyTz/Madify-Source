@@ -1,1 +1,2 @@
 ci/*.sh text eol=lf
+linux/* text eol=lf

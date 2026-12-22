@@ -9,6 +9,8 @@ use crate::google::Account;
 use crate::lang::{self, tr, trf};
 use crate::update;
 use crate::scene;
+#[cfg(not(windows))]
+use crate::sys::{webview2_com, windows};
 use crate::store::{self, *};
 use std::cell::{Cell, RefCell};
 use std::collections::{HashMap, VecDeque};
@@ -860,8 +862,8 @@ impl App {
     /// Tanya versi baru sesaat setelah dibuka, lalu tiap enam jam.
     fn ask_update(&mut self) {
         let due = self.asked.is_none_or(|t| t.elapsed() > Duration::from_secs(6 * 3600));
-        // Versi Store diperbarui oleh Microsoft Store.
-        if self.private || !self.set.updates || !due || self.fetching || crate::store::package().is_some() {
+        // Versi Store diperbarui oleh Microsoft Store, versi Linux oleh pengelola paketnya.
+        if !cfg!(windows) || self.private || !self.set.updates || !due || self.fetching || crate::store::package().is_some() {
             return;
         }
         self.asked = Some(Instant::now());
@@ -921,7 +923,7 @@ impl App {
         }
         self.modals.push(Modal::Msg(format!(
             "{}\n\n{e}",
-            tr("Mesin web (WebView2 Runtime) tidak bisa dijalankan. Pastikan sudah terpasang dan disk tidak penuh.")
+            if cfg!(windows) { tr("Mesin web (WebView2 Runtime) tidak bisa dijalankan. Pastikan sudah terpasang dan disk tidak penuh.") } else { tr("Mesin web tidak bisa dijalankan. Pastikan disk tidak penuh.") }
         )));
     }
 
