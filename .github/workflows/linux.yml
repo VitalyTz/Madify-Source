@@ -1,0 +1,16 @@
+name: linux
+on:
+  push:
+    branches: [linux-port]
+  pull_request:
+permissions:
+  contents: read
+jobs:
+  cpu:
+    runs-on: ubuntu-latest
+    container: debian:trixie
+    timeout-minutes: 20
+    steps:
+      - uses: actions/checkout@v4
+      - run: apt-get update -qq && apt-get install -y -qq --no-install-recommends libjavascriptcoregtk-4.1-bin qemu-user
+      - run: sh ci/cpu.sh
