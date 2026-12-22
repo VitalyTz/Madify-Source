@@ -349,11 +349,21 @@ impl View {
 
 fn hook(web: &WebView, id: u64) {
     web.connect_title_notify(move |w| post(Ev::Title(id, w.title().map(Into::into).unwrap_or_default())));
+    let (fail, first) = (Rc::new(Cell::new(0)), Cell::new(true));
     web.connect_uri_notify(move |w| {
-        post(Ev::Source(id, w.uri().map(Into::into).unwrap_or_default(), w.is_loading()));
+        let url: String = w.uri().map(Into::into).unwrap_or_default();
+        if !url.is_empty() {
+            post(Ev::Source(id, url, w.is_loading()));
+        }
         nav(id, w);
     });
-    let (fail, first) = (Rc::new(Cell::new(0)), Cell::new(true));
+    // WebKit kembali ke alamat sebelumnya saat gagal; halaman galat dan "Coba lagi" butuh alamat yang gagal.
+    let failed = move |url: &str, code: i32| {
+        if code != CANCELED {
+            post(Ev::Source(id, url.to_string(), true));
+        }
+        post(Ev::Loaded(id, false, code));
+    };
     let f = fail.clone();
     web.connect_load_changed(move |w, e| match e {
         LoadEvent::Started => {
@@ -368,19 +378,25 @@ fn hook(web: &WebView, id: u64) {
             nav(id, w);
         }
         LoadEvent::Finished => {
-            post(Ev::Loaded(id, f.get() == 0, f.get()));
+            if f.get() == 0 {
+                post(Ev::Loaded(id, true, 0));
+            }
             nav(id, w);
         }
         _ => {}
     });
     let f = fail.clone();
-    web.connect_load_failed(move |_, _, _, e| {
-        f.set(code_of(e));
+    web.connect_load_failed(move |_, _, url, e| {
+        let (url, code) = (url.to_string(), code_of(e));
+        f.set(code);
+        // Setelah WebKit selesai mengembalikan alamatnya.
+        glib::idle_add_local_once(move || failed(&url, code));
         true // halaman galat Madify yang tampil
     });
-    web.connect_load_failed_with_tls_errors(move |_, _, _, _| {
-        post(Ev::Loaded(id, false, CERT));
+    web.connect_load_failed_with_tls_errors(move |_, url, _, _| {
         fail.set(CERT);
+        let url = url.to_string();
+        glib::idle_add_local_once(move || failed(&url, CERT));
         true
     });
     web.connect_web_process_terminated(move |_, _| post(Ev::Loaded(id, false, CRASH)));

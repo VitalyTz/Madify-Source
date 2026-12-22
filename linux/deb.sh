@@ -21,7 +21,7 @@ Priority: optional
 Maintainer: VitalyTz <17824843+VitalyTz@users.noreply.github.com>
 Installed-Size: $(du -sk "$D/usr" | cut -f1)
 Depends: $LIBS, fonts-material-design-icons-iconfont, fonts-noto-core | fonts-liberation | fonts-dejavu-core, xdg-utils, ca-certificates
-Recommends: gstreamer1.0-plugins-good, gstreamer1.0-libav
+Recommends: gstreamer1.0-plugins-good, gstreamer1.0-libav, fonts-wqy-microhei
 Provides: www-browser
 Description: Lightweight web browser written in Rust
  Madify draws its own interface and opens web sites with WebKitGTK.

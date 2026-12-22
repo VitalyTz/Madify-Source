@@ -42,16 +42,21 @@ jobs:
           test -x target/release/madify
       - name: test
         run: |
-          apt-get install -y -qq --no-install-recommends xvfb icewm
+          apt-get install -y -qq --no-install-recommends xvfb xauth icewm
           xvfb-run -a /cargo/bin/cargo test --release -p madify > shots/test.txt 2>&1 || { cat shots/test.txt; echo gagal > shots/GAGAL; }
           cat shots/test.txt
       - name: deb
         run: sh linux/deb.sh && cp dist/*.deb shots/ && dpkg-deb -I dist/*.deb | tee shots/deb.txt
       - name: ui
         run: |
-          apt-get install -y -qq --no-install-recommends ./dist/*.deb xdotool imagemagick python3 procps x11-utils
+          apt-get install -y -qq --no-install-recommends ./dist/*.deb fonts-wqy-microhei xdotool imagemagick python3 procps x11-utils
           sh ci/ui.sh > shots/ui.txt 2>&1 || echo gagal >> shots/GAGAL
           cat shots/ui.txt
+      - name: old cpu
+        run: |
+          apt-get install -y -qq --no-install-recommends qemu-user
+          sh ci/old.sh > shots/old.txt 2>&1 || echo gagal >> shots/GAGAL
+          cat shots/old.txt
       - uses: actions/upload-artifact@v4
         if: always()
         with:

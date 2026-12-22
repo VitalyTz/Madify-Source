@@ -72,8 +72,16 @@ fn wide(s: &str) -> Vec<u16> {
 pub fn place(w: &impl IsA<gtk::Widget>, x: i32, y: i32, width: i32, height: i32) {
     with(|u| {
         w.set_size_request(width.max(1), height.max(1));
-        u.area.move_(w, x, y);
+        // Dipanggil di setiap kejadian, sedangkan `move_` selalu menata ulang seluruh jendela.
+        if at(u, w) != (x, y) {
+            u.area.move_(w, x, y);
+        }
     });
+}
+
+fn at(u: &Ui, w: &impl IsA<gtk::Widget>) -> (i32, i32) {
+    let at = |n| u.area.child_property_value(w, n).get::<i32>().unwrap_or(0);
+    (at("x"), at("y"))
 }
 
 pub fn raise(w: &impl IsA<gtk::Widget>) {
@@ -416,8 +424,8 @@ pub unsafe fn SetWindowPos(h: HWND, _after: Option<HWND>, x: i32, y: i32, w: i32
                 EDITS.with_borrow(|v| {
                     for (_, b, _) in v {
                         with(|u| {
-                            let at = |n| u.area.child_property_value(b, n).get::<i32>().unwrap_or(0);
-                            u.area.move_(b, at("x") + x, at("y") + y);
+                            let (bx, by) = at(u, b);
+                            u.area.move_(b, bx + x, by + y);
                         });
                         b.show_all();
                         raise(b);

@@ -43,12 +43,34 @@ go "http://127.0.0.1:8099/berkas.zip"; sleep 2; key ctrl+j; sleep 1; shot 06-und
 find "$W" -name berkas.zip -size +290k -not -path '*/www/*' | grep -q .; ok $? "unduhan tersimpan utuh"
 go "madify://settings"; shot 07-pengaturan
 go "http://tidak-ada.invalid/"; sleep 2; shot 08-galat
+go "http://127.0.0.1:8098/hidup.html"; sleep 1
+(cd "$W/www" && cp dua.html hidup.html && python3 -u -m http.server 8098 > "$W/web2.log" 2>&1) & sleep 1
+key F5; sleep 2; grep -q "GET /hidup.html" "$W/web2.log"; ok $? "coba lagi memakai alamat yang gagal"
+go "https://self-signed.badssl.com/"; sleep 4; shot 12-sertifikat
+go "https://en.wikipedia.org/wiki/Netbook"; sleep 8; shot 13-situs
+key ctrl+equal; key ctrl+equal; sleep 1; shot 14-zoom; key ctrl+0
 key F11; sleep 1; shot 09-penuh; key F11
 key ctrl+shift+o; shot 10-bookmark
+xdotool mousemove 870 192 click 1; sleep 1; xdotool type "Contoh"; sleep 1; shot 15-dialog; key Escape; sleep 1
+key ctrl+l; xdotool type "http://127"; sleep 1; shot 16-saran; key Escape
+xdotool mousemove 350 22 mousedown 1 mousemove 300 22 mousemove 120 22 mouseup 1; sleep 1; shot 17-geser-tab
+xdotool mousemove 120 22 click 3; sleep 1; shot 18-menu-tab; key Escape
+xdotool mousemove 954 18 click 1; sleep 2; shot 19-jendela
 # tombol menu ada di ujung kanan bilah alamat
 xdotool mousemove ${MENU:-1000 60} click 1; sleep 1; shot 11-menu; key Escape
 go "http://127.0.0.1:8099/"; ps -eo rss,comm --sort=-rss | head -8 > "$OUT/memori.txt"
 key ctrl+q; kill -0 $APP 2>/dev/null && kill -TERM $APP; wait $APP; ok $? "keluar dengan rapi"
 cp "$W/app.log" "$W/web.log" "$OUT/"
 ls "$W/data" > "$OUT/data.txt"
+
+# buka lagi: tema gelap, bahasa Mandarin, dan sesi yang dipulihkan
+python3 - "$W/data/pengaturan.json" <<'P'
+import json, sys
+d = json.load(open(sys.argv[1])); json.dump({**d, 'mode': 1, 'lang': 3}, open(sys.argv[1], 'w'))
+P
+madify > "$W/app2.log" 2>&1 & APP=$!; sleep 4; shot 20-dibuka-lagi
+key ctrl+t; go "http://127.0.0.1:8099/"; sleep 2; shot 21-gelap; log 'gelap=true'; ok $? "halaman tahu temanya gelap"
+kill -TERM $APP; wait $APP
+madify --private > "$W/app3.log" 2>&1 & APP=$!; sleep 4; shot 22-privat; kill -TERM $APP; wait $APP; ok $? "jendela privat"
+cp "$W/app2.log" "$W/app3.log" "$OUT/"
 exit $bad
