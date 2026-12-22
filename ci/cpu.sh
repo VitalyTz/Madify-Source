@@ -1,6 +1,6 @@
 #!/bin/sh
 # Mesin JavaScript WebKit harus jalan di CPU tanpa SSE4.1 (Atom N455). "Conroe" di QEMU: SSSE3, tanpa SSE4.1 dan AVX.
-JSC=$(find /usr/lib -path '*4.1*' -name jsc | head -1)
+JSC=$(find /usr/lib /usr/bin -name jsc | head -1)
 D=$(mktemp -d)
 cat > "$D/js.js" <<'J'
 let s = 0;
@@ -17,7 +17,7 @@ for (let i = 0; i < 100; i++) if (c(1.25) !== 2) throw new Error("salah hitung")
 J
 run() { timeout 240 env $1 qemu-x86_64 -cpu Conroe "$JSC" "$D/$2" > "$D/log" 2>&1; }
 note() { echo "::notice title=cpu::$1"; }
-note "WebKit $(dpkg-query -W -f='${Version}' libjavascriptcoregtk-4.1-bin)"
+note "WebKit $(dpkg-query -W -f='${Version}' libjavascriptcoregtk-bin)"
 run JSC_useWasm=1 wasm.js; note "WebAssembly nyala: exit $? $(tail -c 200 "$D/log" | tr '\n' ' ')"
 run JSC_useWasm=0 js.js; code=$?
 note "JavaScript, WebAssembly mati: exit $code $(tail -c 200 "$D/log" | tr '\n' ' ')"
