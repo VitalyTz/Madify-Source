@@ -1,0 +1,2 @@
+   Compiling madify v1.1.2 (/__w/Madify-Source/Madify-Source)
+    Finished `release` profile [optimized] target(s) in 8.59s

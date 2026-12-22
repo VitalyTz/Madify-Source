@@ -1,0 +1,15 @@
+ new Debian package, version 2.0.
+ size 541520 bytes: control archive=700 bytes.
+     841 bytes,    12 lines      control
+ Package: madify
+ Version: 1.1.2
+ Architecture: amd64
+ Section: web
+ Priority: optional
+ Maintainer: VitalyTz <17824843+VitalyTz@users.noreply.github.com>
+ Installed-Size: 1380
+ Depends: libc6 (>= 2.39), libcairo2 (>= 1.10.0), libgcc-s1 (>= 4.2), libgdk-pixbuf-2.0-0 (>= 2.22.0), libglib2.0-0t64 (>= 2.54.0), libgtk-3-0t64 (>= 3.21.4), libpango-1.0-0 (>= 1.22.0), libpangocairo-1.0-0 (>= 1.14.0), libsoup-3.0-0 (>= 3.0.3), libwebkit2gtk-4.1-0 (>= 2.39.90), fonts-material-design-icons-iconfont, fonts-noto-core | fonts-liberation | fonts-dejavu-core, xdg-utils, ca-certificates, gstreamer1.0-plugins-good, gstreamer1.0-plugins-bad, gstreamer1.0-libav
+ Recommends: fonts-wqy-microhei, fonts-noto-color-emoji
+ Provides: www-browser
+ Description: Lightweight web browser written in Rust
+  Madify draws its own interface and opens web sites with WebKitGTK.

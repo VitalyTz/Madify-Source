@@ -1,0 +1,7 @@
+ikon
+jendela.json
+mesin
+pengaturan.json
+riwayat.json
+sesi.json
+unduhan.json

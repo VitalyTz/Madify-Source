@@ -1,0 +1,12 @@
+ok: SIGTERM menutup dengan rapi
+ok: WebAssembly mati di proses halaman
+ok: video WebM diputar sampai habis
+ok: H.264 didukung
+ok: iklan diblokir
+ok: jendela kedua menyerahkan alamatnya
+ok: alamat dari luar terbuka
+ok: unduhan tersimpan utuh
+ok: coba lagi memakai alamat yang gagal
+ok: keluar dengan rapi
+ok: halaman tahu temanya gelap
+ok: jendela privat

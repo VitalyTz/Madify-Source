@@ -1,0 +1,41 @@
+   Compiling madify v1.1.2 (/__w/Madify-Source/Madify-Source)
+    Finished `release` profile [optimized] target(s) in 6.62s
+     Running unittests src/main.rs (target/release/build/madify/9120f6e64eee1068/out/madify-9120f6e64eee1068)
+
+running 33 tests
+test app::dl::tests::kecepatan_asli ... ok
+test app::tests::halaman_internal ... ok
+test app::tests::pintasan ... ok
+test crx::tests::alamat_toko ... ok
+test app::dl::tests::tulisan_ukuran ... ok
+test crx::tests::izin_dan_versi ... ok
+test crx::tests::paket_crx ... ok
+test engine::tests::proses ... ok
+test engine::tests::nama_unduhan ... ok
+test gfx::tests::warna_dan_salinan ... ok
+test google::tests::penyandian ... ok
+test engine::tests::aturan_iklan ... ok
+test lang::tests::kamus_lengkap ... ok
+test os::tests::satu_jendela ... ok
+test os::tests::tombol ... ok
+test scene::tests::pratinjau ... ok
+test lang::tests::semua_kunci_ada ... ok
+test shell::tests::berkas_desktop ... ok
+test shell::tests::bookmark_chrome ... ok
+test shell::tests::browser_bawaan ... ok
+test store::tests::alamat_dan_pencarian ... ok
+test store::tests::alamat_dns ... ok
+test store::tests::blokir_hanya_domain_yang_tepat ... ok
+test store::tests::saran_tanpa_duplikat ... ok
+test store::tests::simpan_muat_dan_berkas_rusak ... ok
+test sys::tests::tanggal ... ok
+test sys::tests::teks_lebar ... ok
+test sys::tests::waktu_berkas ... ok
+test update::tests::banding_versi ... ok
+test gfx::tests::ikon_lengkap ... ok
+test update::tests::unduh_dan_cocokkan_sidik ... ok
+test scene::tests::semua_adegan_bisa_dilukis ... ok
+test google::tests::alur_login_tiruan ... ok
+
+test result: ok. 33 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.32s
+

@@ -1,0 +1,29 @@
+Serving HTTP on 0.0.0.0 port 8099 (http://0.0.0.0:8099/) ...
+127.0.0.1 - - [22/Dec/2026 23:45:55] "GET / HTTP/1.1" 200 -
+127.0.0.1 - - [22/Dec/2026 23:45:55] code 404, message File not found
+127.0.0.1 - - [22/Dec/2026 23:45:55] "GET /lapor?h264=probably&mse=true HTTP/1.1" 404 -
+127.0.0.1 - - [22/Dec/2026 23:45:55] code 404, message File not found
+127.0.0.1 - - [22/Dec/2026 23:45:55] "GET /lapor?wasm=undefined&gelap=false&lebar=1024 HTTP/1.1" 404 -
+127.0.0.1 - - [22/Dec/2026 23:45:55] "GET /uji.webm HTTP/1.1" 200 -
+127.0.0.1 - - [22/Dec/2026 23:45:55] code 404, message File not found
+127.0.0.1 - - [22/Dec/2026 23:45:55] "GET /lapor?iklan=blokir HTTP/1.1" 404 -
+127.0.0.1 - - [22/Dec/2026 23:45:55] code 404, message File not found
+127.0.0.1 - - [22/Dec/2026 23:45:55] "GET /favicon.ico HTTP/1.1" 404 -
+127.0.0.1 - - [22/Dec/2026 23:45:56] code 404, message File not found
+127.0.0.1 - - [22/Dec/2026 23:45:56] "GET /lapor?video=selesai HTTP/1.1" 404 -
+127.0.0.1 - - [22/Dec/2026 23:46:05] "GET /dua.html HTTP/1.1" 200 -
+127.0.0.1 - - [22/Dec/2026 23:46:05] code 404, message File not found
+127.0.0.1 - - [22/Dec/2026 23:46:05] "GET /favicon.ico HTTP/1.1" 404 -
+127.0.0.1 - - [22/Dec/2026 23:46:13] "GET /berkas.zip HTTP/1.1" 200 -
+127.0.0.1 - - [22/Dec/2026 23:47:31] "GET / HTTP/1.1" 304 -
+127.0.0.1 - - [22/Dec/2026 23:47:31] code 404, message File not found
+127.0.0.1 - - [22/Dec/2026 23:47:31] "GET /lapor?h264=probably&mse=true HTTP/1.1" 404 -
+127.0.0.1 - - [22/Dec/2026 23:47:31] code 404, message File not found
+127.0.0.1 - - [22/Dec/2026 23:47:31] "GET /lapor?wasm=undefined&gelap=false&lebar=1016 HTTP/1.1" 404 -
+127.0.0.1 - - [22/Dec/2026 23:47:31] "GET /uji.webm HTTP/1.1" 200 -
+127.0.0.1 - - [22/Dec/2026 23:47:31] code 404, message File not found
+127.0.0.1 - - [22/Dec/2026 23:47:31] "GET /lapor?iklan=blokir HTTP/1.1" 404 -
+127.0.0.1 - - [22/Dec/2026 23:47:31] code 404, message File not found
+127.0.0.1 - - [22/Dec/2026 23:47:31] "GET /favicon.ico HTTP/1.1" 404 -
+127.0.0.1 - - [22/Dec/2026 23:47:33] code 404, message File not found
+127.0.0.1 - - [22/Dec/2026 23:47:33] "GET /lapor?video=selesai HTTP/1.1" 404 -
