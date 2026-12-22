@@ -20,6 +20,8 @@ pub struct Ui {
     pub win: gtk::Window,
     pub area: gtk::Layout,
     pub edit: gtk::Entry,
+    /// GTK hanya menumpuk anak yang punya jendela sendiri; tanpa kotak ini isian alamat tergambar di atas menu.
+    pub edit_box: gtk::EventBox,
     pub popup: gtk::DrawingArea,
     pub menu: gtk::DrawingArea,
     pub css: gtk::CssProvider,
@@ -408,7 +410,7 @@ pub unsafe fn DestroyWindow(h: HWND) -> Res<()> {
 pub unsafe fn SetWindowPos(h: HWND, _after: Option<HWND>, x: i32, y: i32, w: i32, he: i32, flags: u32) -> Res<()> {
     match id(h) {
         EDIT_ID => {
-            with(|u| place(&u.edit, x, y, w, he));
+            with(|u| place(&u.edit_box, x, y, w, he));
         }
         POPUP_ID | MENU_ID => {
             with(|u| {
@@ -445,7 +447,7 @@ pub unsafe fn ShowWindow(h: HWND, how: SHOW_WINDOW_CMD) -> BOOL {
             SW_MAXIMIZE => u.win.maximize(),
             _ => u.win.unmaximize(),
         },
-        EDIT_ID => u.edit.set_visible(how != SW_HIDE),
+        EDIT_ID => u.edit_box.set_visible(how != SW_HIDE),
         POPUP_ID => u.popup.set_visible(how != SW_HIDE),
         MENU_ID => {
             // Kotak ketik dialog dibuang lebih dulu, jadi fokusnya bisa sudah kosong.
@@ -462,7 +464,7 @@ pub unsafe fn ShowWindow(h: HWND, how: SHOW_WINDOW_CMD) -> BOOL {
 }
 
 pub unsafe fn IsWindowVisible(h: HWND) -> BOOL {
-    BOOL(entry(h).is_some_and(|e| e.get_visible()))
+    BOOL(entry(h).is_some_and(|e| WidgetExt::is_visible(&e)))
 }
 
 pub unsafe fn IsZoomed(_h: HWND) -> BOOL {

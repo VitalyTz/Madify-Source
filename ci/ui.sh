@@ -13,11 +13,14 @@ log() { grep -q "$1" "$W/web.log"; }
 cat > "$W/www/index.html" <<'H'
 <!doctype html><title>Uji</title><h1>Halo dari WebKitGTK</h1><p>cari kata ini</p>
 <p><a id=n target=_blank href="/dua.html">tab baru</a> <a id=d href="/berkas.zip">unduh</a></p>
-<video controls width=200></video>
-<script>fetch('/lapor?wasm=' + typeof WebAssembly + '&gelap=' + matchMedia('(prefers-color-scheme: dark)').matches + '&lebar=' + innerWidth);
+<video id=v muted autoplay controls width=200 src=/uji.webm></video>
+<script>v.onended = () => fetch('/lapor?video=selesai');
+fetch('/lapor?h264=' + v.canPlayType('video/mp4; codecs="avc1.42E01E, mp4a.40.2"') + '&mse=' + (window.MediaSource && MediaSource.isTypeSupported('video/mp4; codecs="avc1.42E01E"')));
+fetch('/lapor?wasm=' + typeof WebAssembly + '&gelap=' + matchMedia('(prefers-color-scheme: dark)').matches + '&lebar=' + innerWidth);
 fetch('http://doubleclick.net:8099/iklan', {mode: 'no-cors'}).then(() => fetch('/lapor?iklan=lolos'), () => fetch('/lapor?iklan=blokir'))</script>
 H
 echo '<!doctype html><title>Halaman dua</title><h1>Halaman kedua</h1>' > "$W/www/dua.html"
+gst-launch-1.0 -q videotestsrc num-buffers=45 ! video/x-raw,width=200,height=120,framerate=30/1 ! vp8enc ! webmmux ! filesink location="$W/www/uji.webm"
 head -c 300000 /dev/urandom > "$W/www/berkas.zip"
 echo "127.0.0.1 doubleclick.net" >> /etc/hosts
 (cd "$W/www" && python3 -u -m http.server 8099 > "$W/web.log" 2>&1) &
@@ -34,6 +37,8 @@ P
 madify > "$W/app.log" 2>&1 & APP=$!; sleep 4; shot 02-beranda
 go "http://127.0.0.1:8099/"; sleep 3; shot 03-halaman
 log 'lapor?wasm=undefined'; ok $? "WebAssembly mati di proses halaman"
+log 'video=selesai'; ok $? "video WebM diputar sampai habis"
+log 'h264=probably&mse=true'; ok $? "H.264 didukung"
 log 'iklan=blokir'; ok $? "iklan diblokir"
 key ctrl+f; xdotool type "kata"; sleep 1; shot 04-cari; key Escape
 madify "http://127.0.0.1:8099/dua.html"; ok $? "jendela kedua menyerahkan alamatnya"

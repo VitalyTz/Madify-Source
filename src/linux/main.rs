@@ -165,6 +165,7 @@ fn run(dir: PathBuf, private: bool, url: Option<String>) {
         win: gtk::Window::new(gtk::WindowType::Toplevel),
         area: gtk::Layout::new(None::<&gtk::Adjustment>, None::<&gtk::Adjustment>),
         edit: gtk::Entry::new(),
+        edit_box: gtk::EventBox::new(),
         popup: gtk::DrawingArea::new(),
         menu: gtk::DrawingArea::new(),
         css: gtk::CssProvider::new(),
@@ -178,7 +179,9 @@ fn run(dir: PathBuf, private: bool, url: Option<String>) {
     }
     ui.edit.style_context().add_class("madify");
     ui.edit.set_width_chars(1);
-    ui.edit.set_no_show_all(true);
+    ui.edit.show();
+    ui.edit_box.add(&ui.edit);
+    ui.edit_box.set_no_show_all(true);
     area.set_can_focus(true);
     area.add_events(
         EventMask::BUTTON_PRESS_MASK | EventMask::BUTTON_RELEASE_MASK | EventMask::POINTER_MOTION_MASK | EventMask::LEAVE_NOTIFY_MASK
@@ -190,7 +193,7 @@ fn run(dir: PathBuf, private: bool, url: Option<String>) {
         p.set_no_show_all(true);
         area.put(p, 0, 0);
     }
-    area.put(&ui.edit, 0, 0);
+    area.put(&ui.edit_box, 0, 0);
     win.add(&area);
     hook(&ui);
     make_find(&area);

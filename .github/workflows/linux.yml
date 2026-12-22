@@ -49,7 +49,7 @@ jobs:
         run: sh linux/deb.sh && cp dist/*.deb shots/ && dpkg-deb -I dist/*.deb | tee shots/deb.txt
       - name: ui
         run: |
-          apt-get install -y -qq --no-install-recommends ./dist/*.deb fonts-wqy-microhei xdotool imagemagick python3 procps x11-utils
+          apt-get install -y -qq --no-install-recommends ./dist/*.deb fonts-wqy-microhei gstreamer1.0-tools xdotool imagemagick python3 procps x11-utils
           sh ci/ui.sh > shots/ui.txt 2>&1 || echo gagal >> shots/GAGAL
           cat shots/ui.txt
       - name: old cpu

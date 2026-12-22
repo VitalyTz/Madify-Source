@@ -29,12 +29,26 @@ This runs the tests and writes `Madify.exe` and `Madify-Setup.exe` to `dist\`. D
 cargo build --release -p madify
 ```
 
+### Linux
+
+The Linux version uses the system's WebKitGTK instead of WebView2. It is built and tested on Debian 13, the base of antiX 26, and also runs on older 64-bit CPUs without SSE4.1.
+
+```sh
+sudo apt install build-essential dpkg-dev pkg-config libwebkit2gtk-4.1-dev
+cargo build --release -p madify   # needs a current Rust from rustup.rs
+sh linux/deb.sh                   # writes dist/madify_*.deb
+sudo apt install ./dist/madify_*.deb
+```
+
+Not available on Linux, because WebKitGTK has no support for it: Chrome extensions, Madify's own DNS choice, picture-in-picture, and pausing downloads.
+
 ## Project layout
 
 | Path | What it is |
 | --- | --- |
 | `src/` | The browser: window, tabs, UI drawing, settings, home page, extensions |
 | `src/engine.rs` | WebView2 integration (the Chromium web engine) |
+| `src/linux/` | The Linux version: GTK window, Cairo drawing, WebKitGTK engine |
 | `src/crx.rs`, `src/ext.rs` | Chrome Web Store extensions (CRX3 download and management) |
 | `src/google.rs` | Optional Google sign-in (OAuth) |
 | `setup/` | The installer and uninstaller (one self-drawn exe) |
