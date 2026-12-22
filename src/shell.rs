@@ -1,16 +1,59 @@
-//! Hubungan dengan Windows dan browser lain: browser default, dan bookmark yang bisa diimpor.
+//! Hubungan dengan sistem dan browser lain: browser default, dan bookmark yang bisa diimpor.
 use crate::store::Bookmark;
 use std::path::{Path, PathBuf};
-use windows::core::{w, HSTRING, PCWSTR};
-use windows::Win32::System::Com::{CoCreateInstance, CoTaskMemFree, CLSCTX_INPROC_SERVER};
-use windows::Win32::System::Registry::{RegSetKeyValueW, HKEY_CURRENT_USER, REG_SZ};
-use windows::Win32::UI::Shell::*;
-use windows::Win32::UI::WindowsAndMessaging::SW_SHOWNORMAL;
+#[cfg(windows)]
+use windows::{
+    core::{w, HSTRING, PCWSTR},
+    Win32::System::Com::{CoCreateInstance, CoTaskMemFree, CLSCTX_INPROC_SERVER},
+    Win32::System::Registry::{RegSetKeyValueW, HKEY_CURRENT_USER, REG_SZ},
+    Win32::UI::Shell::*,
+    Win32::UI::WindowsAndMessaging::SW_SHOWNORMAL,
+};
 
+#[cfg(windows)]
 const PROG: &str = "MadifyHTML";
+#[cfg(windows)]
 const CLIENT: &str = "Software\\Clients\\StartMenuInternet\\Madify";
 
+#[cfg(not(windows))]
+const DESKTOP: &str = "madify.desktop";
+
+#[cfg(not(windows))]
+pub fn is_default() -> bool {
+    let out = std::process::Command::new("xdg-settings").args(["get", "default-web-browser"]).output();
+    out.is_ok_and(|o| String::from_utf8_lossy(&o.stdout).trim() == DESKTOP)
+}
+
+/// Isi berkas .desktop. Di dalam tanda kutip Exec, empat huruf ini harus didahului garis miring terbalik,
+/// lalu garis miringnya digandakan sekali lagi karena nilainya sendiri berupa string; % ditulis %%.
+#[cfg(not(windows))]
+fn desktop(exe: &Path) -> String {
+    let mut path = String::new();
+    for c in exe.to_string_lossy().chars() {
+        if "\"`$\\".contains(c) {
+            path.push('\\');
+        }
+        path.push(c);
+    }
+    let path = path.replace('\\', "\\\\").replace('%', "%%");
+    format!(
+        "[Desktop Entry]\nType=Application\nName=Madify\nComment=Lightweight web browser written in Rust\nExec=\"{path}\" %u\n\
+         Terminal=false\nCategories=Network;WebBrowser;\nMimeType=text/html;application/xhtml+xml;x-scheme-handler/http;x-scheme-handler/https;\n"
+    )
+}
+
+/// Di Linux pilihannya langsung berlaku, tanpa halaman pengaturan.
+#[cfg(not(windows))]
+pub fn ask_default() -> std::io::Result<()> {
+    let apps = crate::store::xdg("XDG_DATA_HOME", ".local/share").join("applications");
+    std::fs::create_dir_all(&apps)?;
+    std::fs::write(apps.join(DESKTOP), desktop(&std::env::current_exe()?))?;
+    let out = std::process::Command::new("xdg-settings").args(["set", "default-web-browser", DESKTOP]).output()?;
+    if out.status.success() { Ok(()) } else { Err(std::io::Error::other(String::from_utf8_lossy(&out.stderr).trim().to_string())) }
+}
+
 /// Madify sudah menjadi browser default untuk alamat https.
+#[cfg(windows)]
 pub fn is_default() -> bool {
     unsafe {
         let Ok(r) = CoCreateInstance::<_, IApplicationAssociationRegistration>(&ApplicationAssociationRegistration, None, CLSCTX_INPROC_SERVER) else {
@@ -24,6 +67,7 @@ pub fn is_default() -> bool {
 }
 
 /// Daftarkan Madify sebagai browser, khusus pengguna ini. Uninstaller menghapus kunci yang sama.
+#[cfg(windows)]
 fn register(exe: &Path) -> windows::core::Result<()> {
     let exe = exe.display();
     let (icon, open) = (format!("\"{exe}\",0"), format!("\"{exe}\" \"%1\""));
@@ -55,6 +99,7 @@ fn register(exe: &Path) -> windows::core::Result<()> {
 }
 
 /// Windows hanya mengizinkan pengguna sendiri yang memilih, jadi halaman pengaturannya dibuka.
+#[cfg(windows)]
 pub fn ask_default() -> windows::core::Result<()> {
     register(&std::env::current_exe()?)?;
     unsafe { ShellExecuteW(None, w!("open"), w!("ms-settings:defaultapps?registeredAppUser=Madify"), PCWSTR::null(), PCWSTR::null(), SW_SHOWNORMAL) };
@@ -63,17 +108,31 @@ pub fn ask_default() -> windows::core::Result<()> {
 
 /// Berkas bookmark dari browser Chromium di komputer ini: nama browser dan profilnya.
 pub fn sources() -> Vec<(String, PathBuf)> {
+    #[cfg(not(windows))]
+    let roots = [
+        ("Chrome", "google-chrome"),
+        ("Edge", "microsoft-edge"),
+        ("Brave", "BraveSoftware/Brave-Browser"),
+        ("Vivaldi", "vivaldi"),
+        ("Chromium", "chromium"),
+        ("Opera", "opera"),
+    ]
+    .map(|(name, dir)| (name, crate::store::xdg("XDG_CONFIG_HOME", ".config").join(dir)));
+    #[cfg(windows)]
     let env = |n: &str| PathBuf::from(std::env::var_os(n).unwrap_or_default());
+    #[cfg(windows)]
     let (local, roam) = (env("LOCALAPPDATA"), env("APPDATA"));
-    let mut out = vec![];
-    for (name, root) in [
+    #[cfg(windows)]
+    let roots = [
         ("Chrome", local.join("Google\\Chrome\\User Data")),
         ("Edge", local.join("Microsoft\\Edge\\User Data")),
         ("Brave", local.join("BraveSoftware\\Brave-Browser\\User Data")),
         ("Vivaldi", local.join("Vivaldi\\User Data")),
         ("Chromium", local.join("Chromium\\User Data")),
         ("Opera", roam.join("Opera Software\\Opera Stable")),
-    ] {
+    ];
+    let mut out = vec![];
+    for (name, root) in roots {
         let mut dirs: Vec<PathBuf> = std::fs::read_dir(&root).into_iter().flatten().flatten().map(|e| e.path()).collect();
         dirs.push(root);
         dirs.sort();
@@ -112,6 +171,13 @@ pub fn read(raw: &[u8]) -> Option<Vec<Bookmark>> {
 
 #[cfg(test)]
 mod tests {
+    #[cfg(not(windows))]
+    #[test]
+    fn berkas_desktop() {
+        let d = super::desktop(std::path::Path::new("/opt/a b/$x%/madify"));
+        assert!(d.contains("Exec=\"/opt/a b/\\\\$x%%/madify\" %u\n"), "{d}");
+    }
+
     #[test]
     fn bookmark_chrome() {
         let raw = br#"{"roots":{"other":{"children":[{"name":"C","url":"https://c.id/"}]},

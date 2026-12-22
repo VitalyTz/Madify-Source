@@ -7,6 +7,7 @@ fn banding_versi() {
     assert!(!newer("1.0.0", "1.0.0") && !newer("0.9", "1.0.0") && !newer("beta", "1.0.0") && !newer("1.0.0.1", "1.0.0"));
 }
 
+#[cfg(windows)]
 #[test]
 fn sumber_rilis() {
     let (api, trusted) = source().unwrap();

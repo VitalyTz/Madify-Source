@@ -2,14 +2,18 @@
 //! Login dibuka di browser bawaan pengguna, karena Google menolak login dari browser tertanam.
 //! Token hanya dipakai sekali untuk mengambil profil, lalu dibuang; tidak pernah ditulis ke disk.
 use serde::{Deserialize, Serialize};
+#[cfg(windows)]
 use std::ffi::c_void;
 use std::io::{Read, Write};
 use std::net::TcpListener;
 use std::path::Path;
 use std::sync::atomic::{AtomicBool, Ordering};
 use std::time::{Duration, Instant};
+#[cfg(windows)]
 use windows::core::{w, HSTRING, PCWSTR};
+#[cfg(windows)]
 use windows::Win32::Networking::WinHttp::*;
+#[cfg(windows)]
 use windows::Win32::Security::Cryptography::*;
 
 #[derive(Clone, Serialize, Deserialize)]
@@ -56,6 +60,7 @@ fn b64url(b: &[u8]) -> String {
     out
 }
 
+#[cfg(windows)]
 fn random() -> Result<String, String> {
     let mut b = [0u8; 32];
     match unsafe { BCryptGenRandom(None, &mut b, BCRYPT_USE_SYSTEM_PREFERRED_RNG) }.is_ok() {
@@ -64,6 +69,20 @@ fn random() -> Result<String, String> {
     }
 }
 
+#[cfg(not(windows))]
+fn random() -> Result<String, String> {
+    let mut b = [0u8; 32];
+    std::fs::File::open("/dev/urandom").and_then(|mut f| f.read_exact(&mut b)).map_err(|e| e.to_string())?;
+    Ok(b64url(&b))
+}
+
+#[cfg(not(windows))]
+pub fn sha256(s: &[u8]) -> [u8; 32] {
+    use sha2::Digest;
+    sha2::Sha256::digest(s).into()
+}
+
+#[cfg(windows)]
 pub fn sha256(s: &[u8]) -> [u8; 32] {
     let mut out = [0u8; 32];
     let _ = unsafe { BCryptHash(BCRYPT_SHA256_ALG_HANDLE, None, s, &mut out) };
@@ -98,7 +117,9 @@ fn dec(s: &str) -> String {
     String::from_utf8_lossy(&out).into_owned()
 }
 
+#[cfg(windows)]
 struct H(*mut c_void);
+#[cfg(windows)]
 impl Drop for H {
     fn drop(&mut self) {
         if !self.0.is_null() {
@@ -111,6 +132,48 @@ pub fn http(method: &str, url: &str, headers: &str, body: &[u8]) -> Result<Vec<u
     http_max(method, url, headers, body, 20_000_000)
 }
 
+/// Lewat program `curl`. Alamat, header, dan isi dikirim lewat stdin supaya token tidak terlihat di daftar proses.
+#[cfg(not(windows))]
+pub fn http_max(method: &str, url: &str, headers: &str, body: &[u8], max: usize) -> Result<Vec<u8>, String> {
+    use std::process::{Command, Stdio};
+    let e = |e: std::io::Error| format!("curl: {e}");
+    let q = |s: &str| format!("\"{}\"\n", s.replace('\\', "\\\\").replace('"', "\\\"").replace('\r', "\\r").replace('\n', "\\n"));
+    let mut conf = format!("url = {}request = {}", q(url), q(method));
+    for h in headers.lines() {
+        conf += &format!("header = {}", q(h));
+    }
+    if !body.is_empty() {
+        conf += &format!("data-raw = {}", q(std::str::from_utf8(body).map_err(|e| e.to_string())?));
+    }
+    let hops = if url.starts_with("https://") { "=https" } else { "=http,https" };
+    let mut c = Command::new("curl")
+        .args(["-q", "-sSL", "--globoff", "--max-redirs", "10", "--proto", "=http,https", "--proto-redir", hops])
+        .args(["--connect-timeout", "10", "--speed-limit", "1", "--speed-time", "15", "-A", "Madify"])
+        .args(["-w", "%{stderr}%{http_code}", "-K", "-"])
+        .stdin(Stdio::piped()).stdout(Stdio::piped()).stderr(Stdio::piped())
+        .spawn().map_err(e)?;
+    let sent = c.stdin.take().unwrap().write_all(conf.as_bytes());
+    let mut out = Vec::new();
+    let got = c.stdout.take().unwrap().take(max as u64 + 1).read_to_end(&mut out);
+    if out.len() > max {
+        let _ = c.kill();
+    }
+    let end = c.wait_with_output().map_err(e)?;
+    if out.len() > max {
+        return Err("jawaban terlalu besar".into());
+    }
+    let note = String::from_utf8_lossy(&end.stderr);
+    if !end.status.success() {
+        return Err(note.lines().next().unwrap_or("koneksi").into());
+    }
+    sent.and(got).map_err(e)?;
+    match note.trim() {
+        "200" => Ok(out),
+        code => Err(format!("HTTP {code}")),
+    }
+}
+
+#[cfg(windows)]
 pub fn http_max(method: &str, url: &str, headers: &str, body: &[u8], max: usize) -> Result<Vec<u8>, String> {
     let (scheme, rest) = url.split_once("://").ok_or("alamat")?;
     let (host, path) = rest.split_at(rest.find('/').unwrap_or(rest.len()));

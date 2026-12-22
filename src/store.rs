@@ -119,6 +119,7 @@ pub struct Session {
 pub struct Place(pub i32, pub i32, pub i32, pub i32, pub bool);
 
 /// Nama keluarga paket bila Madify dipasang dari Microsoft Store (MSIX), selain itu None.
+#[cfg(windows)]
 pub fn package() -> Option<String> {
     let (mut b, mut n) = ([0u16; 128], 128u32);
     let r = unsafe {
@@ -127,11 +128,26 @@ pub fn package() -> Option<String> {
     (r.0 == 0 && n > 1).then(|| String::from_utf16_lossy(&b[..n as usize - 1]))
 }
 
+#[cfg(not(windows))]
+pub fn package() -> Option<String> {
+    None
+}
+
+/// Folder XDG milik pengguna, atau bawaannya di dalam HOME. Spesifikasi XDG mengabaikan alamat relatif.
+#[cfg(not(windows))]
+pub fn xdg(var: &str, fallback: &str) -> PathBuf {
+    let set = std::env::var_os(var).map(PathBuf::from).filter(|p| p.is_absolute());
+    set.unwrap_or_else(|| PathBuf::from(std::env::var_os("HOME").unwrap_or_else(|| ".".into())).join(fallback))
+}
+
 pub fn data_dir() -> PathBuf {
     if let Some(d) = std::env::var_os("MADIFY_DATA") {
         return d.into();
     }
+    #[cfg(windows)]
     let local = PathBuf::from(std::env::var_os("LOCALAPPDATA").unwrap_or_else(|| ".".into()));
+    #[cfg(not(windows))]
+    let local = xdg("XDG_DATA_HOME", ".local/share");
     // Paket Store: LocalState tidak dialihkan Windows, jadi Madify dan WebView2 melihat berkas yang sama.
     if let Some(p) = package() {
         return local.join("Packages").join(p).join("LocalState");
@@ -197,6 +213,9 @@ pub fn resolve(input: &str, engine: usize) -> String {
     if b.len() > 2 && b[0].is_ascii_alphabetic() && b[1] == b':' && (b[2] == b'\\' || b[2] == b'/') {
         let path = text.replace('\\', "/").replace('%', "%25").replace(' ', "%20").replace('#', "%23");
         return format!("file:///{path}");
+    }
+    if cfg!(not(windows)) && text.starts_with('/') && Path::new(text).exists() {
+        return format!("file://{}", text.replace('%', "%25").replace(' ', "%20").replace('#', "%23").replace('?', "%3F"));
     }
     if !text.contains(char::is_whitespace) {
         let host_port = text.split(['/', '?', '#']).next().unwrap_or("");

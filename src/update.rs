@@ -20,6 +20,10 @@ const SETUP: &str = "Madify-Setup.exe";
 
 /// (alamat API rilis, awalan alamat unduhan yang dipercaya)
 pub fn source() -> Option<(String, String)> {
+    // Rilisnya hanya berisi installer Windows.
+    if cfg!(not(windows)) {
+        return None;
+    }
     if let Some(t) = option_env!("MADIFY_UJI_UPDATE") {
         return Some((format!("{t}latest"), t.into())); // hanya untuk build uji
     }
