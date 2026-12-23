@@ -1,0 +1,6 @@
+/.gradle
+/build
+/app/build
+/app/src/main/jniLibs
+/core/target
+/local.properties

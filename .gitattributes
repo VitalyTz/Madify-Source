@@ -1,2 +1,4 @@
 ci/*.sh text eol=lf
 linux/* text eol=lf
+android/gradlew text eol=lf
+android/*.sh text eol=lf
