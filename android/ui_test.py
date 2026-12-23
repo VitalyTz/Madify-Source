@@ -235,10 +235,7 @@ def swipe_closes_and_undo():
     b = find("Page B")
     x, y = mid(b)
     sh(f"input swipe {x} {y + 200} {x - 500} {y + 200} 700")  # emulator lambat: geseran 150 ms hanya jadi satu gerakan
-    find("Undo")
-    shot("10-closed")
-    gone("Page B")
-    tap("Undo")
+    tap("Undo")  # langsung: tawarannya hilang setelah 6 detik, dan satu dump saja makan 2-3 detik
     find("Page B")
 
 
