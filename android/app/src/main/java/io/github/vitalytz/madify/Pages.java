@@ -259,5 +259,6 @@ final class Pages {
         s.addView(in);
         box.addView(s, Ui.size(Ui.FILL, 0, 1));
         main.page(box);
+        main.inSettings = true;
     }
 }

@@ -109,6 +109,8 @@ public final class MainActivity extends Activity {
     private ImageView lock, bookmark;
     private EditText findText;
     private boolean typing, hidden;
+    /** Pengaturan sedang terbuka, jadi dibuka lagi setelah tampilan dibangun ulang. */
+    boolean inSettings;
 
     private Bitmap wall;
     private String wallKey = "";
@@ -491,7 +493,7 @@ public final class MainActivity extends Activity {
 
     void build() {
         Ui.load(this);
-        boolean tabsShown = switcher != null, tabsPriv = tabsShown && switcher.priv;
+        boolean again = inSettings, tabsShown = switcher != null, tabsPriv = tabsShown && switcher.priv;
         if (cur != null && cur.web != null) content.removeAllViews();
         switcher = null;
         page = snack = null;
@@ -538,6 +540,7 @@ public final class MainActivity extends Activity {
         if (custom != null) root.addView(custom);
         show();
         if (tabsShown) openSwitcher(tabsPriv, 0);
+        if (again) Pages.settings(this);
     }
 
     private LinearLayout topBar() {
@@ -879,6 +882,7 @@ public final class MainActivity extends Activity {
         keyboard(null);
         root.removeView(page);
         page = null;
+        inSettings = false;
         if (cur != null && cur.home) show();
     }
 
