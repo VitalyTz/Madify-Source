@@ -1,0 +1,21 @@
+ok     home (13 s)
+ok     address_and_blocker (23 s)
+ok     link_opens_tab_and_back_returns (21 s)
+GAGAL  link_menu_and_group: tidak ada 'Page C body' di ['Address bar', 'The connection to this site is not secure', '10.0.2.2', 'Block ads and trackers', 'Page C', '2 tabs', 'Page A', 'Page C', 'New tab', 'Home page', 'Bookmarks', 'Search', 'All tabs', '2', 'Menu']
+GAGAL  full_screen_and_find: tidak ada 'Go full' di ['Address bar', 'The connection to this site is not secure', '10.0.2.2', 'Block ads and trackers', 'Page C', '2 tabs', 'Page A', 'Page C', 'New tab', 'Home page', 'Bookmarks', 'Search', 'All tabs', '2', 'Menu']
+ok     bars_hide_on_scroll (7 s)
+ok     swipe_closes_and_undo (27 s)
+ok     drag_joins_group (9 s)
+ok     private_tab (49 s)
+ok     history_page (12 s)
+ok     error_page (14 s)
+ok     download (15 s)
+ok     light_mode (42 s)
+ok     restore_session (16 s)
+ok     link_from_another_app (14 s)
+ok     rotate (13 s)
+ok     real_sites (60 s)
+macet: []
+           TOTAL PSS:   129445            TOTAL RSS:   287976       TOTAL SWAP PSS:      209
+
+GAGAL: link_menu_and_group full_screen_and_find
