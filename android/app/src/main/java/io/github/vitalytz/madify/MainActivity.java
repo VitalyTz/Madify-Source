@@ -36,6 +36,7 @@ import android.view.GestureDetector;
 import android.view.Gravity;
 import android.view.MotionEvent;
 import android.view.View;
+import android.view.ViewGroup;
 import android.view.Window;
 import android.view.WindowInsets;
 import android.view.WindowInsetsController;
@@ -514,6 +515,10 @@ public final class MainActivity extends Activity {
             bars(!hidden);
             return WindowInsets.CONSUMED;
         });
+        root.setOnHierarchyChangeListener(new ViewGroup.OnHierarchyChangeListener() {
+            @Override public void onChildViewAdded(View p, View c) { covered(); }
+            @Override public void onChildViewRemoved(View p, View c) { covered(); }
+        });
         column = Ui.column(this);
         root.addView(column);
 
@@ -545,6 +550,17 @@ public final class MainActivity extends Activity {
         show();
         if (tabsShown) openSwitcher(tabsPriv, 0);
         if (again) Pages.settings(this);
+    }
+
+    /** Hanya lapisan teratas yang boleh terbaca TalkBack; yang tertutup tidak kelihatan. */
+    private void covered() {
+        boolean under = false;
+        for (int i = root.getChildCount() - 1; i >= 0; i--) {
+            View v = root.getChildAt(i);
+            if (v == snack) continue;
+            v.setImportantForAccessibility(under ? View.IMPORTANT_FOR_ACCESSIBILITY_NO_HIDE_DESCENDANTS : View.IMPORTANT_FOR_ACCESSIBILITY_AUTO);
+            under = true;
+        }
     }
 
     private LinearLayout topBar() {
@@ -843,8 +859,6 @@ public final class MainActivity extends Activity {
 
     private View broken(Tab t) {
         LinearLayout l = message(R.drawable.ic_warn, t.err[0], t.err[1]);
-        l.setTag("broken");
-        l.setClickable(true);
         TextView again = Ui.label(this, Core.tr("Coba lagi"), 15, Color.WHITE);
         again.setBackground(Ui.tap(Ui.fire(22), 22));
         again.setPadding(Ui.dp(26), Ui.dp(12), Ui.dp(26), Ui.dp(12));
@@ -853,7 +867,12 @@ public final class MainActivity extends Activity {
             show();
         });
         l.addView(again, Ui.size(Ui.WRAP, Ui.WRAP, 0, 24, 0, 0));
-        return l;
+        ScrollView s = new ScrollView(this); // layar mendatar terlalu pendek untuk semuanya
+        s.setTag("broken");
+        s.setFillViewport(true);
+        s.setBackgroundColor(Ui.page);
+        s.addView(l);
+        return s;
     }
 
     // ---- lapisan: daftar tab, halaman bawaan, kotak alamat ----
@@ -1531,8 +1550,8 @@ public final class MainActivity extends Activity {
         l.addView(b, Ui.size(Ui.WRAP, Ui.FILL, 0));
         FrameLayout.LayoutParams p = new FrameLayout.LayoutParams(Ui.FILL, Ui.dp(50), Gravity.BOTTOM);
         p.setMargins(Ui.dp(12), 0, Ui.dp(12), Ui.dp(switcher != null ? 130 : 66));
-        root.addView(l, p);
         snack = l;
+        root.addView(l, p);
     }
 
     private void hideSnack() {

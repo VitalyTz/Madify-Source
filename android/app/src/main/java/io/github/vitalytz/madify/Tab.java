@@ -268,6 +268,7 @@ final class Tab {
 
     private void fail(String head, String why) {
         err = new String[] {head, why};
+        icon = null;
         loading = false;
         main.update(this);
     }

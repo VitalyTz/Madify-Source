@@ -52,7 +52,7 @@ def sh(cmd):
 
 def nodes():
     for _ in range(4):
-        sh("uiautomator dump /sdcard/ui.xml")
+        sh("uiautomator dump --compressed /sdcard/ui.xml")
         x = adb("exec-out", "cat", "/sdcard/ui.xml")
         try:
             return list(ET.fromstring(x).iter("node"))
@@ -231,6 +231,7 @@ def swipe_closes_and_undo():
     tap("New tab")
     visit("10.0.2.2:8000/b.html", "Page B body")
     tap("All tabs")
+    find("Search your tabs")  # sebelum ini, "Page B" masih judul halamannya, bukan kartunya
     b = find("Page B")
     x, y = mid(b)
     sh(f"input swipe {x} {y + 200} {x - 500} {y + 200} 150")
