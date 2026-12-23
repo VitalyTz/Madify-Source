@@ -234,7 +234,7 @@ def swipe_closes_and_undo():
     find("Search your tabs")  # sebelum ini, "Page B" masih judul halamannya, bukan kartunya
     b = find("Page B")
     x, y = mid(b)
-    sh(f"input swipe {x} {y + 200} {x - 500} {y + 200} 150")
+    sh(f"input swipe {x} {y + 200} {x - 500} {y + 200} 700")  # emulator lambat: geseran 150 ms hanya jadi satu gerakan
     find("Undo")
     shot("10-closed")
     gone("Page B")
