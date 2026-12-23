@@ -1,0 +1,46 @@
+name: android
+on:
+  push:
+    branches: [android]
+  pull_request:
+    paths: [android/**, src/**, assets/lang.txt]
+permissions:
+  contents: read
+jobs:
+  app:
+    runs-on: ubuntu-latest
+    timeout-minutes: 40
+    permissions:
+      contents: write
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-java@v4
+        with: { distribution: temurin, java-version: 17 }
+      - uses: actions/cache@v4
+        with:
+          path: |
+            ~/.gradle/caches
+            ~/.gradle/wrapper
+            ~/.cargo/registry
+            android/core/target
+          key: android-${{ hashFiles('android/core/Cargo.lock', 'android/app/build.gradle') }}
+      - run: cargo test --manifest-path android/core/Cargo.toml
+      - run: bash android/build.sh
+      - name: ui
+        uses: reactivecircus/android-emulator-runner@v2
+        with:
+          api-level: 35
+          target: google_apis
+          arch: x86_64
+          profile: pixel_7_pro
+          ram-size: 4096M
+          disable-animations: false
+          script: mkdir -p shots; python3 android/ui_test.py 2>&1 | tee shots/ui.txt; grep -q "semua lolos" shots/ui.txt
+      - name: shots
+        if: always() && github.event_name == 'push'
+        run: |
+          mkdir -p shots && cd shots
+          mogrify -resize 25% *.png || true
+          git init -q -b ci-shots-android . && git add -A
+          git -c user.name=ci -c user.email=ci@localhost commit --allow-empty -qm "Hasil CI ${GITHUB_SHA}"
+          git push -qf "https://x-access-token:${{ github.token }}@github.com/${GITHUB_REPOSITORY}" ci-shots-android

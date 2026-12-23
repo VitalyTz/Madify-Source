@@ -265,10 +265,25 @@ mod tests {
         let mut n = 0;
         for f in std::fs::read_dir(concat!(env!("CARGO_MANIFEST_DIR"), "/../app/src/main/java/io/github/vitalytz/madify")).unwrap() {
             let src = std::fs::read_to_string(f.unwrap().path()).unwrap();
-            for part in src.split("tr(\"").skip(1).chain(src.split("trf(\"").skip(1)) {
-                let key = part.split('"').next().unwrap();
-                assert!(keys.contains(&key), "belum diterjemahkan: {key}");
-                n += 1;
+            // Semua teks di dalam tr(...), termasuk pilihan seperti tr(a ? "x" : "y").
+            for part in src.split("tr(").skip(1).chain(src.split("trf(").skip(1)) {
+                let (mut depth, mut key, mut quoted) = (0, String::new(), false);
+                for c in part.chars() {
+                    match (quoted, c) {
+                        (true, '"') => {
+                            assert!(keys.contains(&key.as_str()), "belum diterjemahkan: {key}");
+                            n += 1;
+                            quoted = false;
+                            key.clear();
+                        }
+                        (true, c) => key.push(c),
+                        (false, '"') => quoted = true,
+                        (false, '(') => depth += 1,
+                        (false, ')') if depth > 0 => depth -= 1,
+                        (false, ')' | ',') => break,
+                        _ => {}
+                    }
+                }
             }
         }
         assert!(n > 50);

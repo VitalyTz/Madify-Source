@@ -368,3 +368,51 @@ Periksa ejaannya atau koneksi internet|Check the spelling or your internet conne
 {} ingin mengetahui lokasimu|{} wants to know your location|{} quiere conocer tu ubicación|{} 想获取你的位置
 Tolak|Deny|Denegar|拒绝
 Izinkan|Allow|Permitir|允许
+Tab|Tabs|Pestañas|标签页
+{} tab|{} tabs|{} pestañas|{} 个标签页
+Cari|Search|Buscar|搜索
+Maju|Forward|Adelante|前进
+Menu|Menu|Menú|菜单
+Masuk|Sign in|Entrar|登录
+Aktifkan|Turn on|Activar|开启
+Semua tab|All tabs|Todas las pestañas|所有标签页
+Tab privat|Private tabs|Pestañas privadas|私密标签页
+Tab privat baru|New private tab|Nueva pestaña privada|新建私密标签页
+Tutup semua tab|Close all tabs|Cerrar todas las pestañas|关闭所有标签页
+Cari di tab kamu|Search your tabs|Busca en tus pestañas|搜索你的标签页
+Cari di riwayat|Search history|Buscar en el historial|搜索历史记录
+Tidak ada tab yang cocok|No matching tabs|Ninguna pestaña coincide|没有匹配的标签页
+Tidak ada tab yang terbuka|No open tabs|No hay pestañas abiertas|没有打开的标签页
+Tab privat tidak menyimpan riwayat. Cookie-nya dihapus setelah semua tab privat ditutup.|Private tabs keep no history. Their cookies are deleted once you close every private tab.|Las pestañas privadas no guardan historial. Sus cookies se borran al cerrar todas las pestañas privadas.|私密标签页不保存历史记录。关闭所有私密标签页后，其 Cookie 会被删除。
+Perbarui Android System WebView untuk memakai tab privat|Update Android System WebView to use private tabs|Actualiza Android System WebView para usar pestañas privadas|请更新 Android System WebView 以使用私密标签页
+Dibuka di tab baru|Opened in a new tab|Abierto en una pestaña nueva|已在新标签页中打开
+Buka di tab privat|Open in a private tab|Abrir en una pestaña privada|在私密标签页中打开
+Buka di tab baru dalam grup|Open in a new tab in group|Abrir en una pestaña nueva del grupo|在分组的新标签页中打开
+Buka gambar di tab baru|Open image in a new tab|Abrir imagen en una pestaña nueva|在新标签页中打开图片
+Unduh gambar|Download image|Descargar imagen|下载图片
+Unduh tautan|Download link|Descargar enlace|下载链接
+Salin tautan|Copy link|Copiar enlace|复制链接
+Bagikan tautan|Share link|Compartir enlace|分享链接
+Bagikan|Share|Compartir|分享
+{} ditutup|Closed {}|{}: cerrado|已关闭 {}
+Urungkan|Undo|Deshacer|撤销
+Tambahkan tab ke grup|Add tab to group|Añadir pestaña a un grupo|将标签页加入分组
+Bubarkan grup|Ungroup|Desagrupar|取消分组
+Tutup grup|Close group|Cerrar grupo|关闭分组
+Koneksi aman|Secure connection|Conexión segura|安全连接
+Berhenti memuat|Stop loading|Detener la carga|停止加载
+Bookmark disimpan|Bookmark saved|Marcador guardado|书签已保存
+Bookmark dihapus|Bookmark removed|Marcador eliminado|书签已删除
+Belum ada bookmark. Buka situs, lalu ketuk ikon bookmark di menu.|No bookmarks yet. Open a site, then tap the bookmark icon in the menu.|Aún no hay marcadores. Abre un sitio y toca el icono de marcador en el menú.|还没有书签。打开网站，然后点按菜单中的书签图标。
+Situs versi desktop|Desktop site|Versión de escritorio|桌面版网站
+Situs versi ponsel|Mobile site|Versión móvil|移动版网站
+Sebelumnya|Previous|Anterior|上一个
+Berikutnya|Next|Siguiente|下一个
+Tidak ada artikel yang bisa dibaca di halaman ini|There is no article to read on this page|No hay ningún artículo para leer en esta página|此页面没有可阅读的文章
+Tidak ada aplikasi yang bisa membukanya|No app can open this|Ninguna aplicación puede abrirlo|没有可以打开它的应用
+Buka di aplikasi lain? Aktivitasmu di sana tidak lagi privat.|Open in another app? What you do there is no longer private.|¿Abrir en otra aplicación? Lo que hagas allí ya no será privado.|在其他应用中打开？你在那里的活动将不再私密。
+Berkas ini tidak bisa diunduh|This file can't be downloaded|No se puede descargar este archivo|无法下载此文件
+Mengunduh {}|Downloading {}|Descargando {}|正在下载 {}
+{} disimpan di Unduhan|{} saved to Downloads|{} guardado en Descargas|{} 已保存到下载
+Kata sandi|Password|Contraseña|密码
+Riwayat dihapus|History cleared|Historial borrado|历史记录已清除
