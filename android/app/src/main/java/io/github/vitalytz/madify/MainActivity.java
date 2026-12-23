@@ -310,7 +310,11 @@ public final class MainActivity extends Activity {
 
     /** Ada yang berubah pada satu tab. */
     void update(Tab t) {
-        if (t != cur || switcher != null) return;
+        if (cur == null || switcher != null) return;
+        if (t != cur) {
+            if (t.group != 0 && t.group == cur.group) strip();
+            return;
+        }
         boolean broken = content.getChildCount() > 0 && "broken".equals(content.getChildAt(content.getChildCount() - 1).getTag());
         if (broken != (t.err != null) && !t.home) show();
         else refresh();

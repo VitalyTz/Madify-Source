@@ -17,10 +17,10 @@ PAGE = """<!doctype html><meta name=viewport content="width=device-width"><title
 <style>body{font:20px sans-serif;margin:20px}a,button,p{display:block;margin:18px 0}
 @media (prefers-color-scheme:dark){body{background:#222;color:#eee}}</style>
 <h1>Page %s body</h1><script src="http://ad.doubleclick.net/x.js"></script>
-<a href="b.html" target=_blank>Open B in new tab</a><a href="c.html">Go to C</a><a href="file.zip">Get the file</a>
+<a href="b.html" target=_blank>Open B in new tab</a><a href="c.html">Go to C</a><button onclick="document.documentElement.requestFullscreen()">Go full</button><a href="file.zip">Get the file</a>
 <p id=c></p><p id=k></p><script>
 c.textContent='cookies['+document.cookie+']';document.cookie='seen=%s;path=/';
-k.textContent=matchMedia('(prefers-color-scheme:dark)').matches?'scheme dark':'scheme light'</script>
+m=matchMedia('(prefers-color-scheme:dark)');(m.onchange=()=>k.textContent=m.matches?'scheme dark':'scheme light')()</script>
 <div style="height:4000px;background:linear-gradient(#f80,#08f)"></div><p>The end</p>"""
 
 
@@ -195,6 +195,22 @@ def link_menu_and_group():
     find("2 tabs")
     shot("08-group-card")
     back()
+
+
+@step
+def full_screen_and_find():
+    tap("Go full")
+    time.sleep(2)
+    shot("09-full")
+    gone("All tabs")
+    back()
+    find("All tabs")
+    tap("Menu")
+    tap("Find in page")
+    sh("input text cookies")
+    find("1/1")
+    shot("09-find")
+    tap("Close")
 
 
 @step

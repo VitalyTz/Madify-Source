@@ -304,7 +304,9 @@ final class Switcher extends LinearLayout {
             if (group) {
                 h.name.setText(main.groupName(t.group));
                 h.logo.setImageTintList(null);
-                h.logo.setImageDrawable(Ui.box(main.groupColor(t.group), 9));
+                android.graphics.drawable.GradientDrawable dot = Ui.box(main.groupColor(t.group), 9);
+                if (on) dot.setStroke(Ui.dp(2), 0xffffffff);
+                h.logo.setImageDrawable(dot);
                 h.x.setImageResource(R.drawable.ic_menu);
                 h.x.setContentDescription(Core.tr("Menu"));
                 h.x.setOnClickListener(v -> groupMenu(v, t.group));
@@ -381,6 +383,12 @@ final class Switcher extends LinearLayout {
 
         Touch() {
             super(ItemTouchHelper.UP | ItemTouchHelper.DOWN | ItemTouchHelper.LEFT | ItemTouchHelper.RIGHT, ItemTouchHelper.LEFT | ItemTouchHelper.RIGHT);
+        }
+
+        /** Bawaannya setengah lebar daftar; kartunya sendiri hanya selebar itu. */
+        @Override
+        public float getSwipeThreshold(RecyclerView.ViewHolder h) {
+            return 0.2f;
         }
 
         @Override

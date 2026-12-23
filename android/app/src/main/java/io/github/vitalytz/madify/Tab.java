@@ -55,6 +55,8 @@ final class Tab {
     int progress, blocked, group;
     /** Judul dan keterangan bila halaman gagal dibuka. */
     String[] err;
+    /** Halaman yang sedang dituju, sebelum mesin web mulai menampilkannya. */
+    private String going = "";
     Tab parent;
     long seen;
 
@@ -83,7 +85,7 @@ final class Tab {
         }
         home = over = false;
         err = null;
-        url = u;
+        url = going = u;
         title = "";
         icon = null;
         if (web == null) web = make();
@@ -94,6 +96,7 @@ final class Tab {
     void wake() {
         if (home || web != null || err != null) return;
         web = make();
+        going = url;
         if (state == null || web.restoreState(state) == null) web.loadUrl(url);
         state = null;
     }
@@ -129,8 +132,11 @@ final class Tab {
     }
 
     void reload() {
+        boolean failed = err != null;
         err = null;
+        going = url;
         if (web == null) wake();
+        else if (failed) web.loadUrl(url); // halaman gagal belum tentu tercatat di mesinnya
         else web.reload();
     }
 
@@ -270,7 +276,10 @@ final class Tab {
         @Override
         public boolean shouldOverrideUrlLoading(WebView v, WebResourceRequest r) {
             String scheme = String.valueOf(r.getUrl().getScheme()).toLowerCase();
-            if (Set.of("http", "https", "about", "data", "blob", "javascript").contains(scheme)) return false;
+            if (Set.of("http", "https", "about", "data", "blob", "javascript").contains(scheme)) {
+                if (r.isForMainFrame()) going = r.getUrl().toString();
+                return false;
+            }
             if (r.isForMainFrame() && (r.hasGesture() || r.isRedirect())) main.outside(Tab.this, r.getUrl().toString());
             return true;
         }
@@ -324,7 +333,8 @@ final class Tab {
         @Override
         public void onReceivedSslError(WebView v, SslErrorHandler h, SslError e) {
             h.cancel();
-            if (Core.host(e.getUrl()).equals(Core.host(url)) && loading) {
+            if (Core.host(e.getUrl()).equals(Core.host(going))) {
+                url = e.getUrl();
                 fail(Core.tr("Koneksi ke situs ini tidak aman"), Core.tr("Sertifikatnya bermasalah, jadi Madify tidak membukanya"));
             }
         }

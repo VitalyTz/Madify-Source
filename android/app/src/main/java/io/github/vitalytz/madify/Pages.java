@@ -177,6 +177,9 @@ final class Pages {
         Switch s = new Switch(main);
         s.setChecked(main.set.optBoolean(key));
         s.setClickable(false);
+        int[][] on = {{android.R.attr.state_checked}, {}};
+        s.setThumbTintList(new android.content.res.ColorStateList(on, new int[] {Ui.accent, Ui.dim}));
+        s.setTrackTintList(new android.content.res.ColorStateList(on, new int[] {Ui.accent & 0x66ffffff, Ui.hover}));
         s.setFocusable(false);
         row(main, card, icon, name, more, s, () -> {
             main.change(key, !main.set.optBoolean(key));
