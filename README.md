@@ -42,6 +42,10 @@ sudo apt install ./dist/madify_*.deb
 
 Not available on Linux, because WebKitGTK has no support for it: Chrome extensions, Madify's own DNS choice, picture-in-picture, and pausing downloads.
 
+### Android
+
+The phone version lives in [`android/`](android/README.md).
+
 ## Project layout
 
 | Path | What it is |

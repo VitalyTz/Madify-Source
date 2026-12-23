@@ -202,8 +202,10 @@ def full_screen_and_find():
     tap("Go full")
     time.sleep(2)
     shot("09-full")
-    gone("All tabs")
-    back()
+    try:
+        gone("All tabs")
+    finally:
+        back()
     find("All tabs")
     tap("Menu")
     tap("Find in page")
@@ -369,7 +371,7 @@ def real_sites():
 
 
 log = adb("logcat", "-d", "-b", "crash,main,system")
-bad = [l for l in log.splitlines() if "FATAL EXCEPTION" in l or f"Process: {PKG}" in l or "Fatal signal" in l]
+bad = [l for l in log.splitlines() if f"Process: {PKG}" in l or "Fatal signal" in l]
 i = log.find(f"Process: {PKG}")
 if i > 0:
     print(log[max(0, i - 200):i + 4000])

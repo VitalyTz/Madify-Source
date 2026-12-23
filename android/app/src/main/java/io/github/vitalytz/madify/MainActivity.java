@@ -626,6 +626,7 @@ public final class MainActivity extends Activity {
 
     /** Tampilkan atau sembunyikan kedua bar tanpa membuat isi halaman melompat. */
     void bars(boolean on) {
+        if (custom != null) return;
         boolean was = top.getVisibility() == View.VISIBLE;
         hidden = !on;
         top.setVisibility(on ? View.VISIBLE : View.GONE);
@@ -1429,6 +1430,8 @@ public final class MainActivity extends Activity {
         customDone = done;
         v.setBackgroundColor(Color.BLACK);
         root.addView(v);
+        // Tertutup video, jadi jangan sampai masih terbaca TalkBack; ukurannya tetap supaya halaman tidak bergeser.
+        for (View x : new View[] {top, stripBox, bottom}) if (x.getVisibility() == View.VISIBLE) x.setVisibility(View.INVISIBLE);
         WindowInsetsController c = getWindow().getInsetsController();
         c.setSystemBarsBehavior(WindowInsetsController.BEHAVIOR_SHOW_TRANSIENT_BARS_BY_SWIPE);
         c.hide(WindowInsets.Type.systemBars());
@@ -1442,6 +1445,7 @@ public final class MainActivity extends Activity {
         if (custom == null) return;
         root.removeView(custom);
         custom = null;
+        for (View x : new View[] {top, stripBox, bottom}) if (x.getVisibility() == View.INVISIBLE) x.setVisibility(View.VISIBLE);
         customDone.onCustomViewHidden();
         customDone = null;
         getWindow().getInsetsController().show(WindowInsets.Type.systemBars());

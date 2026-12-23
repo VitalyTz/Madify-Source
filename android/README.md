@@ -1,14 +1,31 @@
-# Madify for Android (work in progress)
+# Madify for Android
 
-Not installable yet: the Java interface is not written.
+A phone version of Madify for Android 13 and later. Pages are rendered by Android System WebView (Chromium). Settings, bookmarks, history, sessions, the ad blocker, translations and the painted wallpapers are the same Rust code as the desktop version; the interface is Java, laid out like Brave for Android.
 
-Done: `core/` (Rust core over JNI, reuses `../src/{store,lang,scene,shared}.rs`), Gradle project, manifest, icons, `build.sh`.
+- **Bars:** address and shield on top; Home, Bookmarks, Search, Tabs and Menu at the bottom. Both hide while you scroll down. Swipe the address bar sideways to change tabs, or down to see them all.
+- **Tabs:** a grid with previews. Swipe a card to close it (with Undo), hold and drag to reorder, drop it on another card to make a group. Hold the Tabs button for its menu.
+- **Private tabs:** a separate WebView profile without history or screenshots, wiped when the last private tab closes.
 
-To do in `app/src/main/java/io/github/vitalytz/madify/`:
+## Build
 
-- `Core.java`: loads `libmadify.so`; static natives `open(dir)`, `call(cmd, json)`, `tr(key)`, `blocked(url)`, `paint(scene, hour, w, h)`. Commands are listed in `core/src/lib.rs`.
-- `MainActivity.java` and views, laid out like Brave for Android: address pill and shield on top; bottom toolbar with Home, Bookmarks, Search, Tabs (count), Menu.
-- Tabs like Brave: two-column card grid with previews; swipe to close with undo; drag onto a card to group; bottom controls (tabs/private switch, + in the centre, menu, "Search your tabs"); long-press on Tabs for New tab, New private tab, Close tab, Add tab to group; group strip above the toolbar; a tab opened from a link closes on Back and returns to its parent.
-- Private tabs: a separate `androidx.webkit` profile per private session, stale ones deleted at start; no history, no saved previews, `FLAG_SECURE`.
-- New interface strings go in `../assets/lang.txt`; the core test `semua_kunci_java_ada` checks them and fails until the Java code exists.
-- A GitHub workflow that runs the APK on an emulator (this needs KVM).
+You need the Android SDK (platform 36) with an NDK, JDK 17, and Rust.
+
+```sh
+ANDROID_HOME=/path/to/sdk bash android/build.sh   # writes dist/Madify-android.apk
+```
+
+The APK is signed with the debug key of the computer that builds it, so updates must be built on the same computer. Set your own key in `app/build.gradle` before giving it to other people.
+
+`ui_test.py` drives the APK on an emulator; GitHub runs it on every push and puts the screenshots on the `ci-shots-android` branch.
+
+## Layout
+
+| Path | What it is |
+| --- | --- |
+| `core/` | The Rust core and its JNI functions, reusing `../src/{store,lang,scene,shared}.rs` |
+| `app/src/main/java/.../MainActivity.java` | The window, bars, home page, menus, downloads and permissions |
+| `.../Tab.java` | One tab and its WebView |
+| `.../Switcher.java` | The tab grid |
+| `.../Pages.java` | Bookmarks, history and settings |
+
+Not included: extensions, Google sign-in, Ember tabs, custom DNS, picture-in-picture, your own wallpaper image, and downloads that a page builds itself (`blob:` addresses).
