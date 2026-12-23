@@ -300,6 +300,11 @@ final class Tab {
         }
 
         @Override
+        public void onPageCommitVisible(WebView v, String u) {
+            v.setBackgroundColor(android.graphics.Color.WHITE); // situs tanpa warna latar mengira latarnya putih
+        }
+
+        @Override
         public void onPageFinished(WebView v, String u) {
             loading = false;
             main.update(Tab.this);

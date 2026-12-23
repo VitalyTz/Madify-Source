@@ -395,7 +395,7 @@ public final class MainActivity extends Activity {
     /** Gabungkan beberapa tab ke grup milik `to`, atau buat grup baru bersamanya. */
     void join(List<Tab> ts, Tab to) {
         // Grup yang diseret ke tab tunggal mempertahankan nama dan warnanya.
-        int g = to.group != 0 ? to.group : ts.get(0).group;
+        int g = to.group != 0 || ts.isEmpty() ? to.group : ts.get(0).group;
         if (g == 0) {
             g = 1;
             while (groups.containsKey(g)) g++;
@@ -703,6 +703,7 @@ public final class MainActivity extends Activity {
         ImageView back = new ImageView(this);
         back.setScaleType(ImageView.ScaleType.CENTER_CROP);
         back.setTag("wall");
+        back.setBackgroundColor(getColor(R.color.night));
         box.addView(back);
         View shade = new View(this);
         shade.setBackground(new GradientDrawable(GradientDrawable.Orientation.TOP_BOTTOM, new int[] {0x66000000, 0x22000000, 0x66000000}));
@@ -801,13 +802,17 @@ public final class MainActivity extends Activity {
         if (key.equals(wallKey)) return;
         wallKey = key;
         disk.execute(() -> {
-            Bitmap b = Bitmap.createBitmap(Core.paint(scene, hour, w, h), w, h, Bitmap.Config.ARGB_8888);
-            runOnUiThread(() -> {
-                if (!key.equals(wallKey)) return;
-                wall = b;
-                ImageView now = root.findViewWithTag("wall");
-                if (now != null) now.setImageBitmap(b);
-            });
+            // Versi kecilnya dulu, supaya langsung ada gambar.
+            for (int cut : new int[] {4, 1}) {
+                int x = w / cut, y = h / cut;
+                Bitmap b = Bitmap.createBitmap(Core.paint(scene, hour, x, y), x, y, Bitmap.Config.ARGB_8888);
+                runOnUiThread(() -> {
+                    if (!key.equals(wallKey)) return;
+                    wall = b;
+                    ImageView now = root.findViewWithTag("wall");
+                    if (now != null) now.setImageBitmap(b);
+                });
+            }
         });
     }
 

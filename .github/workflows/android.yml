@@ -45,7 +45,7 @@ jobs:
         if: always() && github.event_name == 'push'
         run: |
           mkdir -p shots && cd shots
-          mogrify -resize 25% *.png || true
+          sudo apt-get install -y -qq imagemagick && mogrify -resize 33% *.png || true
           git init -q -b ci-shots-android . && git add -A
           git -c user.name=ci -c user.email=ci@localhost commit --allow-empty -qm "Hasil CI ${GITHUB_SHA}"
           git push -qf "https://x-access-token:${{ github.token }}@github.com/${GITHUB_REPOSITORY}" ci-shots-android

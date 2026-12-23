@@ -61,11 +61,11 @@ def nodes():
     return []
 
 
-def find(what, wait=12):
+def find(what, wait=12, last=False):
     end = time.time() + wait
     while True:
         all_ = nodes()
-        for n in all_:
+        for n in reversed(all_) if last else all_:
             if what in (n.get("text"), n.get("content-desc")):
                 return [int(v) for v in re.findall(r"\d+", n.get("bounds"))]
         if time.time() > end:
@@ -105,7 +105,9 @@ def shot(name):
 
 
 def visit(url, wait=None):
-    tap("Search")
+    x, y = mid(find("Search", last=True))  # yang terakhir: toolbar bawah, bukan isi halaman
+    sh(f"input tap {x} {y}")
+    time.sleep(0.8)
     sh(f"input text '{url}'")
     sh("input keyevent 66")
     if wait:
